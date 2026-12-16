@@ -1,0 +1,101 @@
+# debulhar
+
+Skill para o [Claude Code](https://claude.com/claude-code) que transforma um vídeo curto
+(reel do Instagram, TikTok, Shorts ou arquivo local) num **catálogo cena a cena**: um
+arquivo HTML único com um clipe mudo em loop por cena, descrição de cada uma, medida de
+movimento e estabilidade, trilha transcrita e um panorama do filme.
+
+O catálogo abre em qualquer navegador (iPhone inclusive), funciona sem internet e é leve
+o bastante para mandar por WhatsApp.
+
+## O que precisa
+
+- Mac (Apple Silicon ou Intel; em Intel a transcrição é bem mais lenta)
+- [Claude Code](https://claude.com/claude-code) com uma conta Claude: é o modelo que olha
+  os frames e escreve as descrições
+- [Homebrew](https://brew.sh)
+- Uns 3 GB livres (2 GB são do modelo de transcrição)
+- Para Instagram: estar logado no Instagram em algum navegador (Chrome, Safari, Firefox
+  ou Brave). O download usa os cookies desse navegador; na primeira vez o macOS pede
+  permissão.
+
+## Instalar
+
+```bash
+git clone https://github.com/leosgf-cyber/debulhar.git
+cd debulhar
+./instalar.sh
+```
+
+O instalador:
+1. instala `ffmpeg`, `yt-dlp` e `whisper-cpp` pelo Homebrew;
+2. copia a skill para `~/.claude/skills/debulhar`;
+3. cria um ambiente Python próprio com opencv, numpy e pillow;
+4. baixa o modelo de transcrição `ggml-large-v3-turbo` (1,6 GB, só na primeira vez);
+5. roda os testes, incluindo um de ponta a ponta com um vídeo sintético.
+
+Pode rodar de novo quando quiser: é assim que se atualiza (`git pull && ./instalar.sh`).
+
+## Usar
+
+No Claude Code, em qualquer pasta:
+
+```
+/debulhar https://www.instagram.com/p/XXXXXXXXXXX/
+```
+
+ou "debulha esse vídeo: /caminho/do/video.mp4". Para escolher onde salvar, diga a pasta
+no mesmo pedido.
+
+Sai uma pasta com:
+
+```
+<video>.mp4
+<NOME>_catalogo.html     o catálogo
+HISTORICO_<NOME>.md      versões e parâmetros
+_DECUPA/                 frames, clipes, planos, trilha e os textos do catálogo
+```
+
+## Como ler o catálogo
+
+- Cada cena tem um título `CENA N · início–fim s · título` e uma nota como
+  `1.25s · ⚡7 · estável no medidor`.
+- **⚡** é o movimento na imagem, de 0 (imagem parada) a 100 (a tela inteira muda a cada
+  quadro): abaixo de 15 é leve, de 15 a 40 é médio, acima de 40 é intenso. Conta câmera e
+  assunto juntos.
+- **Estável, média ou tremida** diz se esse movimento é constante ou aos trancos.
+- A barra **Mesclar cenas** junta cenas que o detector separou à toa. A numeração e os
+  totais se refazem como se tivesse sido sempre assim; **Desfazer** volta e
+  **Salvar HTML** baixa a versão limpa. Se pedir a mescla no chat, o Claude corrige direto
+  nos dados e refaz o catálogo.
+
+## Como funciona
+
+| Etapa | O que faz | Quem faz |
+|---|---|---|
+| Download | baixa o vídeo | `yt-dlp` |
+| Cenas | acha os cortes com duas réguas (corte seco e dissolve), mede movimento e estabilidade por pixel, tira 3 frames por cena | `debulhar cenas` |
+| Clipes | 1 MP4 mudo de baixa qualidade por cena, mais uma folha com o 1º e o último quadro de cada uma | `debulhar clipes` |
+| Trilha | transcrição local | `debulhar trilha` (whisper.cpp) |
+| Descrição | olha os frames e as pontas e escreve cena a cena | Claude |
+| Catálogo | monta o HTML autocontido | `debulhar catalogo` |
+
+O comando `~/.claude/skills/debulhar/debulhar checar` mostra o que está instalado.
+
+## Privacidade e direitos
+
+- Download, corte, clipes e transcrição rodam no seu Mac.
+- Os frames, as folhas de pontas e a transcrição são lidos pelo Claude na conversa, como
+  qualquer arquivo que você mostra ao Claude Code.
+- O catálogo contém frames e trechos do vídeo: use com vídeos que você tem direito de
+  analisar e tome cuidado ao compartilhar material de terceiros.
+
+## Desinstalar
+
+```bash
+rm -rf ~/.claude/skills/debulhar
+```
+
+## Licença
+
+MIT. Veja [LICENSE](LICENSE).

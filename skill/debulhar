@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Ponto de entrada das etapas determinísticas do debulhar.
+#   debulhar checar                      confere o que está instalado
+#   debulhar cenas    --video V.mp4      cenas + frames            (extrair_cenas.py)
+#   debulhar clipes   --cenas X.json     1 clipe mudo por cena     (extrair_clipes.py)
+#   debulhar trilha   V.mp4 [args]       transcreve a trilha (whisper.cpp)
+#   debulhar curar    --sidecar ...      1 frame por cena          (curar_frames.py)
+#   debulhar mesclar  --decupa ...       junta cenas nos dados     (mesclar_cenas.py)
+#   debulhar catalogo --descricoes ...   monta o HTML              (montar_catalogo.py)
+set -euo pipefail
+S="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PY="$S/.venv/bin/python"
+[ -x "$PY" ] || PY="$(command -v python3)"
+MODELO="${DEBULHAR_MODELO:-$S/modelos/ggml-large-v3-turbo.bin}"
+etapa="${1:-}"
+[ $# -gt 0 ] && shift
+
+case "$etapa" in
+  cenas)    exec "$PY" "$S/extrair_cenas.py" "$@" ;;
+  clipes)   exec "$PY" "$S/extrair_clipes.py" "$@" ;;
+  curar)    exec "$PY" "$S/curar_frames.py" "$@" ;;
+  mesclar)  exec "$PY" "$S/mesclar_cenas.py" "$@" ;;
+  catalogo) exec "$PY" "$S/montar_catalogo.py" "$@" ;;
+  trilha)
+    [ $# -ge 1 ] || { echo "uso: debulhar trilha VIDEO [argumentos extras do whisper, ex.: -mc 0]" >&2; exit 2; }
+    video="$1"; shift
+    [ -f "$MODELO" ] || { echo "modelo do whisper não encontrado: $MODELO (rode o instalar.sh)" >&2; exit 1; }
+    tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+    ffmpeg -v error -y -i "$video" -vn -ac 1 -ar 16000 "$tmp/trilha.wav" \
+      || { echo "o vídeo não tem trilha de áudio" >&2; exit 1; }
+    whisper-cli -m "$MODELO" -l auto -np -f "$tmp/trilha.wav" "$@"
+    ;;
+  checar)
+    falta=0
+    for t in ffmpeg ffprobe yt-dlp whisper-cli; do
+      if command -v "$t" >/dev/null 2>&1; then echo "ok     $t"; else echo "FALTA  $t"; falta=1; fi
+    done
+    if "$PY" -c "import cv2, numpy, PIL" 2>/dev/null; then echo "ok     python com opencv, numpy e pillow ($PY)"
+    else echo "FALTA  opencv/numpy/pillow no python ($PY)"; falta=1; fi
+    if [ -f "$MODELO" ]; then echo "ok     modelo do whisper ($MODELO)"; else echo "FALTA  modelo do whisper ($MODELO)"; falta=1; fi
+    [ $falta -eq 0 ] && echo "tudo pronto" || { echo "rode o instalar.sh do repositório"; exit 1; }
+    ;;
+  *)
+    sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+    exit 2 ;;
+esac

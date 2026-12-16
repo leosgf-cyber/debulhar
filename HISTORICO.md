@@ -1,0 +1,11 @@
+# Histórico
+
+## v1.0 · 16/12/2026
+
+- Skill independente: motor de cenas embutido (`skill/motor.py`), sem dependência de outro projeto.
+- Comando único `debulhar` com as etapas `checar`, `cenas`, `clipes`, `trilha`, `curar`, `mesclar` e `catalogo`.
+- Catálogo HTML autocontido: clipe mudo em loop por cena (Blob por JS, toca no iPhone), legenda do ⚡, barra "Mesclar cenas" que renumera tudo sem deixar registro, Desfazer e Salvar HTML.
+- `debulhar mesclar`: junta cenas nos dados (planos, descrições, seções, menções, panorama, frames e clipes) quando o detector partiu um plano contínuo.
+- Regras de escrita: transição só quando conferida quadro a quadro; menção a cena sempre como "cena N"; correção sem rastro no entregável.
+- `instalar.sh` (Homebrew, ambiente Python, modelo whisper large-v3-turbo) e testes: 11 unitários e 1 de ponta a ponta com vídeo sintético.
+- Parâmetros: cortes em 2 limiares (0,30 e 0,10, mais pico relativo 3x acima de 0,05), medidor a 8 quadros/s em 160 px, clipes de 360 px a 15 quadros/s com CRF 34 e no máximo 4 s.
