@@ -125,7 +125,7 @@ def main() -> int:
     sidecar = frames_dir / f"{slug}.json"
     sidecar.write_text(json.dumps(
         {"fonte": video, "frames": {m["nome"]: m["t"] for m in mantidos},
-         "amostra": "cenas3f", "descartados": {}}, ensure_ascii=False, indent=2))
+         "amostra": "cenas3f", "descartados": {}}, ensure_ascii=False, indent=2), encoding="utf-8")
     manifest.add(op, str(sidecar), "file")
     for m in mantidos:
         manifest.add(op, str(frames_dir / m["nome"]), "file")
@@ -136,7 +136,7 @@ def main() -> int:
     (cdir / f"{slug}.json").write_text(json.dumps(
         {"fonte": video, "assinatura": {"mtime": st.st_mtime, "tamanho": st.st_size},
          "planos": [{k: v for k, v in p.items() if k != "ts"} for p in planos]},
-        ensure_ascii=False, indent=2))
+        ensure_ascii=False, indent=2), encoding="utf-8")
     manifest.add(op, str(cdir / f"{slug}.json"), "file")
 
     print(json.dumps({"slug": slug, "dur": dur, "fps": info["fps"],

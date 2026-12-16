@@ -10,16 +10,20 @@ o bastante para mandar por WhatsApp.
 
 ## O que precisa
 
-- Mac (Apple Silicon ou Intel; em Intel a transcrição é bem mais lenta)
+- Mac (Apple Silicon ou Intel; em Intel a transcrição é bem mais lenta) ou Windows 10/11
 - [Claude Code](https://claude.com/claude-code) com uma conta Claude: é o modelo que olha
   os frames e escreve as descrições
-- [Homebrew](https://brew.sh)
+- No Mac, [Homebrew](https://brew.sh). No Windows, o winget (já vem no Windows 11; no 10,
+  é o "Instalador de Aplicativo" da Microsoft Store)
 - Uns 3 GB livres (2 GB são do modelo de transcrição)
 - Para Instagram: estar logado no Instagram em algum navegador (Chrome, Safari, Firefox
   ou Brave). O download usa os cookies desse navegador; na primeira vez o macOS pede
-  permissão.
+  permissão. **No Windows, use o Firefox**: o Chrome e o Edge de lá não deixam ler os
+  cookies.
 
 ## Instalar
+
+### Mac
 
 ```bash
 git clone https://github.com/leosgf-cyber/debulhar.git
@@ -27,14 +31,31 @@ cd debulhar
 ./instalar.sh
 ```
 
-O instalador:
-1. instala `ffmpeg`, `yt-dlp` e `whisper-cpp` pelo Homebrew;
+### Windows
+
+No PowerShell (se não tiver Git, baixe o zip pelo botão "Code" do GitHub e descompacte):
+
+```powershell
+git clone https://github.com/leosgf-cyber/debulhar.git
+cd debulhar
+powershell -ExecutionPolicy Bypass -File .\instalar.ps1
+```
+
+Se o script disser que instalou algo mas não acha o comando, feche e abra o PowerShell
+e rode de novo.
+
+### O que o instalador faz
+
+1. instala `ffmpeg`, `yt-dlp` e o whisper.cpp (Homebrew no Mac; winget e o binário
+   oficial do whisper.cpp no Windows, junto com Git e Python se faltarem);
 2. copia a skill para `~/.claude/skills/debulhar`;
 3. cria um ambiente Python próprio com opencv, numpy e pillow;
 4. baixa o modelo de transcrição `ggml-large-v3-turbo` (1,6 GB, só na primeira vez);
 5. roda os testes, incluindo um de ponta a ponta com um vídeo sintético.
 
-Pode rodar de novo quando quiser: é assim que se atualiza (`git pull && ./instalar.sh`).
+Pode rodar de novo quando quiser: é assim que se atualiza (`git pull` e o instalador de
+novo). A cada mudança, o GitHub roda a instalação e os testes num Windows e num Mac
+zerados (aba Actions).
 
 ## Usar
 
@@ -95,6 +116,7 @@ O comando `~/.claude/skills/debulhar/debulhar checar` mostra o que está instala
 ```bash
 rm -rf ~/.claude/skills/debulhar
 ```
+No Windows: apague a pasta `.claude\skills\debulhar` dentro da sua pasta de usuário.
 
 ## Licença
 

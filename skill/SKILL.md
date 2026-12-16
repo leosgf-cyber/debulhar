@@ -13,6 +13,8 @@ Nada é apagado: o que sobra vai para `descartados/`.
 
 As etapas determinísticas passam todas pelo comando `~/.claude/skills/debulhar/debulhar`.
 O Bash não guarda variável entre chamadas: escreva o caminho inteiro em cada comando.
+No Windows o Claude Code usa o Git Bash: os mesmos comandos valem, com `~` apontando para
+a pasta do usuário.
 
 ## 0. Conferir a instalação
 
@@ -31,7 +33,8 @@ Se algo aparecer como FALTA, peça ao usuário para rodar o `instalar.sh` do rep
    ```
    Instagram exige estar logado: os cookies vêm do navegador. Se der erro de login, troque
    `chrome` por `safari`, `firefox` ou `brave` (o navegador em que o usuário está logado);
-   se nenhum funcionar, peça para ele baixar o vídeo e passar o arquivo. Carrossel com
+   se nenhum funcionar, peça para ele baixar o vídeo e passar o arquivo. **No Windows,
+   comece pelo `firefox`**: o Chrome e o Edge de lá travam a leitura dos cookies. Carrossel com
    fotos dá erro "No video formats" nos itens que são foto: use só o item de vídeo.
 
 2. **Cenas + frames** (rode o comando, não reimplemente a detecção):
@@ -121,7 +124,7 @@ Se algo aparecer como FALTA, peça ao usuário para rodar o `instalar.sh` do rep
 
 8. **Entrega**: escreva `HISTORICO_<NOME>.md` ao lado do HTML (versão, data, parâmetros
    técnicos, o que mudou em cada versão), cite os caminhos absolutos dos arquivos e abra o
-   catálogo (`open` no Mac).
+   catálogo (`open` no Mac, `start ""` no Windows).
 
 ## Mescla pedida no chat
 

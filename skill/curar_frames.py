@@ -18,7 +18,7 @@ def main() -> int:
     sidecar = Path(a.sidecar)
     fdir = sidecar.parent
     manter = {int(x) for x in a.manter.split(",")}
-    sc = json.loads(sidecar.read_text())
+    sc = json.loads(sidecar.read_text(encoding="utf-8"))
     sub = fdir / "descartados"
     novos, desc = {}, dict(sc.get("descartados") or {})
     for nome, t in sc["frames"].items():
@@ -30,7 +30,7 @@ def main() -> int:
             os.replace(fdir / nome, sub / nome)
             desc[nome] = {"t": t, "motivo": "curadoria: 1 frame por cena"}
     sc["frames"], sc["descartados"], sc["amostra"] = novos, desc, "cenas1f"
-    sidecar.write_text(json.dumps(sc, ensure_ascii=False, indent=2))
+    sidecar.write_text(json.dumps(sc, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({"mantidos": sorted(novos), "movidos": len(desc)}, ensure_ascii=False))
     return 0
 

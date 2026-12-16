@@ -3,11 +3,12 @@
 # whisper e um teste no fim. Pode rodar de novo quantas vezes quiser (atualiza).
 #   ./instalar.sh
 # Variáveis opcionais: DEBULHAR_DESTINO (padrão ~/.claude/skills/debulhar),
-# DEBULHAR_PYTHON (python a usar), DEBULHAR_SEM_MODELO=1 (não baixa o modelo).
+# DEBULHAR_PYTHON (python a usar), DEBULHAR_SEM_MODELO=1 (não baixa o modelo),
+# DEBULHAR_MODELO_URL (outro modelo ggml, gravado no lugar do padrão).
 set -euo pipefail
 AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEST="${DEBULHAR_DESTINO:-$HOME/.claude/skills/debulhar}"
-MODELO_URL="https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin"
+MODELO_URL="${DEBULHAR_MODELO_URL:-https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin}"
 passo() { printf '\n== %s\n' "$*"; }
 
 passo "1/5 Programas: ffmpeg, yt-dlp, whisper.cpp"
@@ -70,7 +71,7 @@ M="$DEST/modelos/ggml-large-v3-turbo.bin"
 mkdir -p "$DEST/modelos"
 if [ "${DEBULHAR_SEM_MODELO:-}" = "1" ]; then
   echo "pulado (DEBULHAR_SEM_MODELO=1)"
-elif [ -f "$M" ] && [ "$(wc -c < "$M")" -gt 1500000000 ]; then
+elif [ -f "$M" ] && [ "$(wc -c < "$M")" -gt 30000000 ] && [ -z "${DEBULHAR_MODELO_URL:-}" ]; then
   echo "ok, já estava baixado"
 else
   curl -L --fail --retry 3 -C - -o "$M.parcial" "$MODELO_URL"

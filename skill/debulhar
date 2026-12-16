@@ -9,8 +9,11 @@
 #   debulhar catalogo --descricoes ...   monta o HTML              (montar_catalogo.py)
 set -euo pipefail
 S="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PYTHONUTF8=1 PYTHONIOENCODING=utf-8      # Windows: acento e ⚡ sem quebrar
 PY="$S/.venv/bin/python"
-[ -x "$PY" ] || PY="$(command -v python3)"
+[ -x "$PY" ] || PY="$S/.venv/Scripts/python.exe"        # venv no Windows
+[ -x "$PY" ] || PY="$(command -v python3 || command -v python)"
+[ -d "$S/bin/whisper" ] && PATH="$S/bin/whisper:$PATH"   # whisper.cpp baixado pelo instalar.ps1
 MODELO="${DEBULHAR_MODELO:-$S/modelos/ggml-large-v3-turbo.bin}"
 etapa="${1:-}"
 [ $# -gt 0 ] && shift

@@ -1,0 +1,24 @@
+name: testes
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  instalar:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      # modelo pequeno no teste: o padrão (1,6 GB) só muda a qualidade da transcrição
+      DEBULHAR_MODELO_URL: https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar e testar (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\instalar.ps1
+      - name: Instalar e testar (Mac)
+        if: runner.os == 'macOS'
+        run: ./instalar.sh

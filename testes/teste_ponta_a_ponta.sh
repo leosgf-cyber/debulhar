@@ -5,8 +5,10 @@
 set -euo pipefail
 SK="${1:-$HOME/.claude/skills/debulhar}"
 DB="$SK/debulhar"
+export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
 PY="$SK/.venv/bin/python"
-[ -x "$PY" ] || PY="$(command -v python3)"
+[ -x "$PY" ] || PY="$SK/.venv/Scripts/python.exe"
+[ -x "$PY" ] || PY="$(command -v python3 || command -v python)"
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 falha() { echo "FALHOU: $*" >&2; exit 1; }

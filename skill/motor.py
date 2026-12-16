@@ -98,20 +98,17 @@ def cortes_por_nota(notas: list, thresh: float = 0.3, piso: float = SCENE_PISO,
 
 def scene_cuts(path: str, thresh: float = 0.3) -> list:
     """Cortes de cena (segundos): nota de cena de TODOS os quadros pelo ffmpeg."""
-    tf = tempfile.NamedTemporaryFile(suffix=".txt", delete=False)
-    tf.close()
-    try:
-        subprocess.run(["ffmpeg", "-hide_banner", "-i", path, "-filter_complex",
-                        f"select='gte(scene,0)',metadata=print:file={tf.name}",
-                        "-an", "-f", "null", "-"], capture_output=True, text=True)
-        txt = Path(tf.name).read_text()
-    except Exception:
-        txt = ""
-    finally:
-        try:
-            os.unlink(tf.name)
-        except OSError:
-            pass
+    # O arquivo de saída vai por nome relativo, com o ffmpeg rodando na pasta temporária:
+    # caminho de Windows (C:\...) quebra a sintaxe do filtro, e o erro sairia calado
+    # (vídeo inteiro vira uma cena só).
+    with tempfile.TemporaryDirectory() as td:
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-i", os.path.abspath(path), "-filter_complex",
+                            "select='gte(scene,0)',metadata=print:file=notas.txt",
+                            "-an", "-f", "null", "-"], capture_output=True, text=True, cwd=td)
+        arq = Path(td) / "notas.txt"
+        if not arq.exists():
+            raise RuntimeError("ffmpeg não gerou as notas de cena: " + r.stderr[-300:])
+        txt = arq.read_text(encoding="utf-8", errors="replace")
     return cortes_por_nota(_parse_notas(txt), thresh)
 
 
@@ -231,13 +228,13 @@ class Manifest:
     def __init__(self, path: str):
         self.path = path
         try:
-            self.ops = json.loads(Path(path).read_text())
+            self.ops = json.loads(Path(path).read_text(encoding="utf-8"))
         except Exception:
             self.ops = []
 
     def _save(self):
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        Path(self.path).write_text(json.dumps(self.ops, ensure_ascii=False, indent=2))
+        Path(self.path).write_text(json.dumps(self.ops, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def begin(self, kind: str) -> str:
         op_id = uuid.uuid4().hex[:8]
