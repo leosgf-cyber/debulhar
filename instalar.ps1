@@ -19,15 +19,20 @@ function Recarrega-Path {
 
 Passo "1/6 Programas: Git, Python, ffmpeg, yt-dlp"
 $pacotes = @(
-  @{ cmd = "git";    id = "Git.Git" },
-  @{ cmd = "python"; id = "Python.Python.3.12" },
-  @{ cmd = "ffmpeg"; id = "Gyan.FFmpeg" },
-  @{ cmd = "yt-dlp"; id = "yt-dlp.yt-dlp" }
+  @{ cmd = "git";    id = "Git.Git";            choco = "git" },
+  @{ cmd = "python"; id = "Python.Python.3.12"; choco = "python312" },
+  @{ cmd = "ffmpeg"; id = "Gyan.FFmpeg";        choco = "ffmpeg" },
+  @{ cmd = "yt-dlp"; id = "yt-dlp.yt-dlp";      choco = "yt-dlp" }
 )
 foreach ($p in $pacotes) {
   if (Tem $p.cmd) { Write-Host "ok $($p.cmd)"; continue }
-  if (-not (Tem "winget")) { throw "Falta $($p.cmd) e não há winget. Instale o 'Instalador de Aplicativo' pela Microsoft Store e rode de novo." }
-  winget install --id $p.id -e --silent --accept-source-agreements --accept-package-agreements
+  if (Tem "winget") {
+    winget install --id $p.id -e --silent --accept-source-agreements --accept-package-agreements
+  } elseif (Tem "choco") {
+    choco install $p.choco -y --no-progress
+  } else {
+    throw "Falta $($p.cmd) e não há winget. Instale o 'Instalador de Aplicativo' pela Microsoft Store e rode de novo."
+  }
   Recarrega-Path
   if (-not (Tem $p.cmd)) { throw "Instalei $($p.id), mas o terminal ainda não acha '$($p.cmd)'. Feche e abra o PowerShell e rode de novo." }
 }
