@@ -5,6 +5,7 @@
 set -euo pipefail
 SK="${1:-$HOME/.claude/skills/debulhar}"
 DB="$SK/debulhar"
+[ -d "$SK/bin" ] && PATH="$SK/bin:$PATH"   # Mac Intel: ffmpeg do instalador
 export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
 PY="$SK/.venv/bin/python"
 [ -x "$PY" ] || PY="$SK/.venv/Scripts/python.exe"

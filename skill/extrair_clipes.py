@@ -14,11 +14,17 @@ Uso:
   debulhar clipes --cenas "_DECUPA/cenas/<slug>.json" [--max 4] [--px 360] [--crf 34] [--fps 15] [--folha X.jpg]
 """
 from __future__ import annotations
-import argparse, json, subprocess, sys
+import argparse, json, shutil, subprocess, sys
 from pathlib import Path
 
 
 def fps_do(video: str) -> float:
+    if shutil.which("ffprobe") is None:          # Mac Intel: sem ffprobe, lê pelo opencv
+        import cv2
+        c = cv2.VideoCapture(video)
+        f = c.get(cv2.CAP_PROP_FPS)
+        c.release()
+        return f or 25.0
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
                         "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", video],
                        capture_output=True, text=True).stdout.strip()

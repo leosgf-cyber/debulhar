@@ -15,6 +15,8 @@ PY="$S/.venv/bin/python"
 [ -x "$PY" ] || PY="$S/.venv/Scripts/python.exe"        # venv no Windows
 [ -x "$PY" ] || PY="$(command -v python3 || command -v python)"
 [ -d "$S/bin/whisper" ] && PATH="$S/bin/whisper:$PATH"   # whisper.cpp baixado pelo instalar.ps1
+[ -d "$S/bin" ] && PATH="$S/bin:$PATH"                   # Mac Intel: ffmpeg e whisper-cli do instalador
+export PATH
 MODELO="${DEBULHAR_MODELO:-$S/modelos/ggml-large-v3-turbo.bin}"
 YTDLP="$S/.venv/bin/yt-dlp"
 [ -x "$YTDLP" ] || YTDLP="$S/.venv/Scripts/yt-dlp.exe"
@@ -43,7 +45,7 @@ case "$etapa" in
   checar)
     falta=0
     if [ -n "$YTDLP" ]; then echo "ok     yt-dlp ($YTDLP)"; else echo "FALTA  yt-dlp"; falta=1; fi
-    for t in ffmpeg ffprobe whisper-cli; do
+    for t in ffmpeg whisper-cli; do
       if command -v "$t" >/dev/null 2>&1; then echo "ok     $t"; else echo "FALTA  $t"; falta=1; fi
     done
     if "$PY" -c "import cv2, numpy, PIL" 2>/dev/null; then echo "ok     python com opencv, numpy e pillow ($PY)"

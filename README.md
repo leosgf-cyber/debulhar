@@ -9,9 +9,9 @@ o bastante para mandar por WhatsApp.
 
 ## O que precisa
 
-- Mac (Apple Silicon ou Intel) ou Windows 10/11. **Em Mac Intel**, o Homebrew não tem mais
-  pacotes prontos e compila tudo na hora: a primeira instalação pode levar de 1 a 2 horas, e
-  a transcrição de cada vídeo é mais lenta
+- Mac (Apple Silicon ou Intel) ou Windows 10/11. **Em Mac Intel** não precisa de Homebrew
+  (ele parou de ter pacotes prontos para Intel): o instalador traz Python, ffmpeg e whisper
+  prontos por conta própria. A transcrição de cada vídeo é mais lenta que num Mac novo
 - [Claude Code](https://claude.com/claude-code) com uma conta Claude: é o modelo que olha
   os frames e escreve as descrições
 - No Mac, [Homebrew](https://brew.sh). No Windows, o winget (já vem no Windows 11; no 10,

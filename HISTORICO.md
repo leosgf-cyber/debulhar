@@ -32,3 +32,8 @@
 - No Mac Intel o Homebrew está no nível 3 de suporte: sem pacotes prontos, compila tudo (no teste do GitHub, 73 min só para o ffmpeg e dependências). O instalador avisa disso e passa a conferir se o programa ficou instalado, em vez de confiar no código de saída do brew, que devolveu erro depois de instalar o ffmpeg.
 - Mac Intel (macos-15-intel) entra nos testes automáticos.
 - yt-dlp sai do Homebrew e do winget: vai no ambiente Python da skill (`debulhar baixar`), sem compilar nada e atualizado a cada instalação. No Intel, o brew compilava um Python inteiro só para ele e falhava.
+
+## v1.5 · 17/12/2026 · Mac Intel sem Homebrew
+
+- O Homebrew parou de gerar pacotes prontos para Mac Intel; no teste do GitHub ele compilou por mais de 1 h e falhou no whisper.cpp. No Intel o instalador agora não usa Homebrew: Python 3.12 pronto pelo uv, ffmpeg pelo imageio-ffmpeg e whisper.cpp pelo pywhispercpp (todos com pacote pronto para Intel), com `ffmpeg` e `whisper-cli` em `bin/` da skill. Sem ffprobe, motor e clipes leem duração e fps pelo opencv.
+- Volta o `brew install` simples no Mac de chip Apple (o aviso de compilação longa da v1.4 sai).

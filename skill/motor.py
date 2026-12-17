@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 import time
@@ -45,7 +46,16 @@ def _fps(rate: str) -> float:
 
 
 def probe(path: str) -> dict:
-    """ffprobe → {dur, fps, width, height}."""
+    """ffprobe → {dur, fps, width, height}. Sem ffprobe (Mac Intel), lê pelo opencv."""
+    if shutil.which("ffprobe") is None:
+        import cv2
+        c = cv2.VideoCapture(path)
+        fps = c.get(cv2.CAP_PROP_FPS) or 0.0
+        n = c.get(cv2.CAP_PROP_FRAME_COUNT) or 0.0
+        r = {"dur": n / fps if fps else 0.0, "fps": fps,
+             "width": int(c.get(cv2.CAP_PROP_FRAME_WIDTH)), "height": int(c.get(cv2.CAP_PROP_FRAME_HEIGHT))}
+        c.release()
+        return r
     out = subprocess.run(["ffprobe", "-v", "error", "-print_format", "json",
                           "-show_format", "-show_streams", path],
                          capture_output=True, text=True)

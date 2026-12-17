@@ -4,15 +4,24 @@
 #   ./instalar.sh
 # Variáveis opcionais: DEBULHAR_DESTINO (padrão ~/.claude/skills/debulhar),
 # DEBULHAR_PYTHON (python a usar), DEBULHAR_SEM_MODELO=1 (não baixa o modelo),
-# DEBULHAR_MODELO_URL (outro modelo ggml, gravado no lugar do padrão).
+# DEBULHAR_MODELO_URL (outro modelo ggml, gravado no lugar do padrão),
+# DEBULHAR_SEM_BREW=1 (caminho do Mac Intel, sem Homebrew; liga sozinho no Intel).
 set -euo pipefail
 AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEST="${DEBULHAR_DESTINO:-$HOME/.claude/skills/debulhar}"
 MODELO_URL="${DEBULHAR_MODELO_URL:-https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin}"
 passo() { printf '\n== %s\n' "$*"; }
+SEM_BREW="${DEBULHAR_SEM_BREW:-}"
+[ "$(uname)" = "Darwin" ] && [ "$(uname -m)" = "x86_64" ] && SEM_BREW=1
 
 passo "1/5 Programas: ffmpeg, whisper.cpp"
-if [ "$(uname)" = "Darwin" ]; then
+if [ "$SEM_BREW" = "1" ]; then
+  # O Homebrew parou de gerar pacotes prontos para Mac Intel e compila tudo na hora
+  # (no teste do GitHub, mais de 1 h e ainda falhou no whisper.cpp). Aqui Python,
+  # ffmpeg e whisper vêm prontos pelo uv e pelo pip, sem compilar nada.
+  echo "Mac Intel: sem Homebrew; Python, ffmpeg e whisper vêm prontos nos passos 2 e 4"
+  command -v curl >/dev/null 2>&1 || { echo "Falta o curl."; exit 1; }
+elif [ "$(uname)" = "Darwin" ]; then
   if ! command -v brew >/dev/null 2>&1; then
     for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
       if [ -x "$b" ]; then eval "$("$b" shellenv)"; break; fi
@@ -22,16 +31,8 @@ if [ "$(uname)" = "Darwin" ]; then
     echo "Falta o Homebrew. Instale pelas instruções de https://brew.sh e rode este script de novo."
     exit 1
   fi
-  if [ "$(uname -m)" = "x86_64" ]; then
-    echo "Mac Intel: o Homebrew não tem mais pacotes prontos para Intel e compila na hora."
-    echo "Na primeira instalação isso pode levar de 1 a 2 horas. Deixe o Mac ligado na tomada."
-  fi
   for f in ffmpeg whisper-cpp; do
-    if brew list --versions "$f" >/dev/null 2>&1; then echo "ok $f"; continue; fi
-    # No Intel (nível 3 de suporte) o brew às vezes devolve erro mesmo tendo instalado:
-    # vale o que ficou instalado, não o código de saída.
-    brew install "$f" || true
-    brew list --versions "$f" >/dev/null 2>&1 || { echo "Não consegui instalar $f pelo Homebrew."; exit 1; }
+    if brew list --versions "$f" >/dev/null 2>&1; then echo "ok $f"; else brew install "$f"; fi
   done
 else
   for t in ffmpeg ffprobe whisper-cli python3 curl; do
@@ -49,6 +50,18 @@ acha_py() {
   done
   return 1
 }
+if [ "$SEM_BREW" = "1" ]; then
+  # Python 3.12 pronto (python-build-standalone) pelo uv: o pywhispercpp tem pacote
+  # Intel até o 3.12, e o yt-dlp atual pede 3.10 ou mais novo.
+  mkdir -p "$DEST/bin"
+  UV="$(command -v uv || true)"
+  if [ -z "$UV" ]; then
+    curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$DEST/bin" UV_NO_MODIFY_PATH=1 sh >/dev/null
+    UV="$DEST/bin/uv"
+  fi
+  "$UV" python install 3.12 >/dev/null
+  DEBULHAR_PYTHON="$("$UV" python find 3.12)"
+fi
 PYBIN="$(acha_py || true)"
 if [ -z "$PYBIN" ] && command -v brew >/dev/null 2>&1; then
   brew install python
@@ -72,6 +85,14 @@ passo "4/5 Ambiente Python (opencv, numpy, pillow, yt-dlp)"
 [ -x "$DEST/.venv/bin/python" ] || "$PYBIN" -m venv "$DEST/.venv"
 "$DEST/.venv/bin/python" -m pip install -q --upgrade pip
 "$DEST/.venv/bin/python" -m pip install -q -U -r "$DEST/requirements.txt"
+if [ "$SEM_BREW" = "1" ]; then
+  "$DEST/.venv/bin/python" -m pip install -q -U pywhispercpp imageio-ffmpeg
+  mkdir -p "$DEST/bin"
+  ln -sf "$("$DEST/.venv/bin/python" -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" "$DEST/bin/ffmpeg"
+  printf '#!/bin/sh\nexec "%s/.venv/bin/python" "%s/whisper_py.py" "$@"\n' "$DEST" "$DEST" > "$DEST/bin/whisper-cli"
+  chmod +x "$DEST/bin/whisper-cli"
+  echo "ffmpeg e whisper prontos em $DEST/bin"
+fi
 echo "ok"
 
 passo "5/5 Modelo do whisper (1,6 GB, só na primeira vez)"
