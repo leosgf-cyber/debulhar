@@ -115,7 +115,8 @@ Se algo aparecer como FALTA, peça ao usuário para rodar o `instalar.sh` do rep
    ```
    Confira que a linha `OK ...` diz N takes e N clipes, com N = número de cenas.
    O catálogo traz:
-   - a barra "Mesclar cenas", que junta cenas no próprio HTML como se a decupagem sempre
+   - a barra "Mesclar cenas": ligada, cada cena ganha uma caixinha "juntar", e um clique em
+     "Mesclar marcadas" junta todos os grupos de cenas vizinhas marcadas, no próprio HTML como se a decupagem sempre
      tivesse sido assim: renumera títulos, `#N`, menções "cena N" e totais, recalcula a
      nota e não deixa nenhum registro da mescla. Desfazer volta, o navegador guarda, e
      "Salvar HTML" baixa a página limpa com o mesmo nome. O clipe é o da cena de menor

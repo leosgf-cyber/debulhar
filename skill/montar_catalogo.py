@@ -124,12 +124,12 @@ def marca_contagens(html_txt: str, n_takes: int, n_secoes: int) -> str:
 
 
 def barra_mesclar(ident: str) -> str:
-    """Barra fixa no topo: [ ] Mesclar cenas · [A] com [B] · Mesclar · Desfazer · Salvar HTML.
-    `ident` separa a memória do navegador de cada versão do arquivo."""
+    """Barra fixa no topo: [ ] Mesclar cenas · Mesclar marcadas · Desfazer · Salvar HTML.
+    Ligada, cada cena ganha uma caixinha; um clique junta todos os grupos de cenas vizinhas
+    marcadas. `ident` separa a memória do navegador de cada versão do arquivo."""
     return ('<div class="mesclar"><label><input type="checkbox" id="mx-liga"> Mesclar cenas</label>'
-            '<span id="mx-painel" hidden><select id="mx-a" aria-label="cena"></select> com '
-            '<select id="mx-b" aria-label="com a cena"></select> '
-            '<button type="button" id="mx-ok">Mesclar</button></span>'
+            '<span id="mx-painel" hidden>marque as cenas que viram uma só '
+            '<button type="button" id="mx-ok">Mesclar marcadas</button> <span id="mx-info"></span></span>'
             '<button type="button" id="mx-desfazer" hidden>Desfazer</button>'
             '<button type="button" id="mx-salvar" hidden>Salvar HTML</button></div>'
             f'<script type="application/json" id="mesclas-estado">{{"id":"{ident}"}}</script>')
@@ -178,23 +178,31 @@ function mescla(lo,hi){
     if(b)b.textContent=b.textContent.replace(/#\d+\s*$/,'#'+(n-d))}});
   $$('.sec h2',corpo).forEach(h=>{h.textContent=h.textContent.replace(/^CENA (\d+)/,(x,n)=>'CENA '+novo(+n))});
   $$('.ref',corpo).forEach(r=>{const n=novo(+r.dataset.n);r.dataset.n=n;r.textContent=n})}
-const A=$('#mx-a'),B=$('#mx-b');
-const opcoes=()=>{const ns=$$('.seq',corpo).map(s=>+s.dataset.n),va=+A.value||ns[0];
-  A.innerHTML='';B.innerHTML='';ns.forEach(n=>{A.add(new Option(n,n));B.add(new Option(n,n))});
-  A.value=ns.includes(va)?va:ns[0];B.value=ns[Math.min(ns.indexOf(+A.value)+1,ns.length-1)]};
+const info=$('#mx-info');
+const conta=()=>{const n=$$('.mx-sel input:checked',corpo).length;info.textContent=n?n+(n>1?' marcadas':' marcada'):''};
+const marca=()=>{const on=$('#mx-liga').checked;$('#mx-painel').hidden=!on;
+  $$('.seq',corpo).forEach(s=>{let c=$('.mx-sel',s);
+    if(on&&!c){c=document.createElement('label');c.className='mx-sel';c.innerHTML='<input type="checkbox"> juntar';$('.cap',s).prepend(c)}
+    if(!on&&c)c.remove()});conta()};
+corpo.addEventListener('change',e=>{if(e.target.closest('.mx-sel'))conta()});
 const refaz=()=>{corpo.innerHTML=original.corpo;if(meta)meta.innerHTML=original.meta;
-  ops.forEach(([a,b])=>mescla(a,b));
+  ops.forEach(op=>(Array.isArray(op[0])?op:[op]).forEach(([a,b])=>mescla(a,b)));
   const nt=$$('.seq',corpo).length,nsec=$$('.sec',corpo).length;
   $$('.n-takes').forEach(x=>x.textContent=nt);$$('.n-secoes').forEach(x=>x.textContent=nsec);
   $$('.sec',corpo).forEach(s=>{const m=$('.secmeta',s);if(m)m.textContent=m.textContent.replace(/\d+ takes$/,$$('.seq',s).length+' takes')});
-  opcoes();if(window.ligaClipes)window.ligaClipes();
+  marca();if(window.ligaClipes)window.ligaClipes();
   $('#mx-desfazer').hidden=$('#mx-salvar').hidden=!ops.length;
   try{localStorage.setItem(CHAVE,JSON.stringify(ops))}catch(e){}};
-A.onchange=()=>{const ns=$$('.seq',corpo).map(s=>+s.dataset.n);B.value=ns[Math.min(ns.indexOf(+A.value)+1,ns.length-1)]};
-$('#mx-liga').onchange=e=>{$('#mx-painel').hidden=!e.target.checked};
-$('#mx-ok').onclick=()=>{const a=+A.value,b=+B.value;if(a===b)return;ops.push([Math.min(a,b),Math.max(a,b)]);refaz()};
+$('#mx-liga').onchange=marca;
+// grupos de vizinhas marcadas; do último para o primeiro, para a numeração dos de cima não mudar
+$('#mx-ok').onclick=()=>{const ns=$$('.seq',corpo).filter(s=>$('.mx-sel input:checked',s)).map(s=>+s.dataset.n).sort((a,b)=>a-b);
+  const g=[];ns.forEach(n=>{const u=g[g.length-1];if(u&&n===u[1]+1)u[1]=n;else g.push([n,n])});
+  const pares=g.filter(([a,b])=>b>a).reverse();
+  if(!pares.length){info.textContent='marque duas ou mais cenas vizinhas';return}
+  ops.push(pares);refaz()};
 $('#mx-desfazer').onclick=()=>{ops.pop();refaz()};
 $('#mx-salvar').onclick=()=>{const c=document.documentElement.cloneNode(true);
+  $$('.mx-sel',c).forEach(x=>x.remove());$('#mx-info',c).textContent='';
   $('#corpo',c).innerHTML=limpa($('#corpo',c).innerHTML);
   $('#mesclas-estado',c).textContent=JSON.stringify({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8)});
   $('#mx-liga',c).removeAttribute('checked');
@@ -370,6 +378,9 @@ body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 {tema['serif']
 .mesclar label{{cursor:pointer}}
 .mesclar select,.mesclar button{{font:inherit;padding:4px 8px;border:1px solid var(--bd);border-radius:6px;background:{tema['card']};color:var(--fg);cursor:pointer}}
 #mx-ok,#mx-salvar{{background:var(--ac);border-color:var(--ac);color:#fff}}
+#mx-info{{color:var(--mut);font-weight:400}}
+.mx-sel{{display:flex;align-items:center;gap:6px;width:max-content;margin-bottom:6px;padding:3px 10px;border:1px solid var(--ac);border-radius:99px;font:600 12px/1.4 {tema['sans']};color:var(--ac);cursor:pointer}}
+.mx-sel:has(input:checked){{background:var(--ac);color:#fff}}
 </style>
 <div class="hd">{rib}<div class="eyebrow">{esc(a.eyebrow)}</div>
 <h1>{esc(a.titulo)}</h1>

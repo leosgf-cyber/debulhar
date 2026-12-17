@@ -22,3 +22,7 @@
 
 - A nota de cada cena começa só pela duração (`1.25s. ...`): saíram o número de movimento (⚡) e "estável/média/tremida", que não dizem quem se mexe e quase não variam entre cenas. A legenda que explicava o ⚡ saiu junto. O movimento continua medido no JSON dos planos, para uso interno.
 - Mescla (barra do HTML e `debulhar mesclar`) passa a somar só a duração da nota.
+
+## v1.3 · 16/12/2026 · mescla por caixinhas
+
+- A barra "Mesclar cenas" troca os dois menus (cena X com cena Y) por uma caixinha "juntar" em cada cena: um clique em "Mesclar marcadas" junta todos os grupos de cenas vizinhas marcadas de uma vez; Desfazer volta o lote inteiro. As caixinhas não vão para o HTML salvo.

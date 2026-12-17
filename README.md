@@ -80,7 +80,8 @@ _DECUPA/                 frames, clipes, planos, trilha e os textos do catálogo
 
 - Cada cena tem um título `CENA N · início–fim s · título` e uma nota com a duração,
   o enquadramento e a cor, como `1.25s. Close frontal, fundo de madeira.`
-- A barra **Mesclar cenas** junta cenas que o detector separou à toa. A numeração e os
+- A barra **Mesclar cenas** junta cenas que o detector separou à toa: marque a caixinha
+  "juntar" das cenas e clique em **Mesclar marcadas** (junta vários grupos de uma vez). A numeração e os
   totais se refazem como se tivesse sido sempre assim; **Desfazer** volta e
   **Salvar HTML** baixa a versão limpa. Se pedir a mescla no chat, o Claude corrige direto
   nos dados e refaz o catálogo.
