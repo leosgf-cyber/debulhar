@@ -41,3 +41,8 @@
 ## v1.6 · 17/12/2026 · contraste garantido
 
 - O selo (ex.: "texto animado") saía na cor do texto da página sobre o fundo da nota: num tema claro com nota escura, ficava preto sobre preto. Agora todo texto sobre cor (selo, nota, cabeçalho, botões, tempo da cena, títulos de seção) passa por `texto_sobre`: usa a cor do tema se ela tiver contraste suficiente (4,5:1; 3:1 para texto de destaque e secundário), senão branco ou quase preto, o que contrastar mais.
+
+## v1.7 · 17/12/2026 · atualização automática
+
+- `debulhar atualizar`: pergunta ao GitHub qual é o último commit da main que passou nos testes (Windows, Mac Intel e Mac de chip Apple) e, se for diferente do instalado (`.versao`), baixa e reinstala sem rodar os testes de novo. Sem internet, segue com a versão que tem. O passo 0 da skill roda isso a cada `/debulhar` e manda reler o SKILL.md quando atualiza.
+- Os instaladores gravam o commit em `.versao` e aceitam `DEBULHAR_VERSAO` e `DEBULHAR_SEM_TESTE=1`.

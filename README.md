@@ -55,9 +55,11 @@ e rode de novo.
 4. baixa o modelo de transcrição `ggml-large-v3-turbo` (1,6 GB, só na primeira vez);
 5. roda os testes, incluindo um de ponta a ponta com um vídeo sintético.
 
-Pode rodar de novo quando quiser: é assim que se atualiza (`git pull` e o instalador de
-novo). A cada mudança, o GitHub roda a instalação e os testes num Windows e num Mac
-zerados (aba Actions).
+**Atualização automática:** a cada `/debulhar`, a skill confere no GitHub se há versão nova
+e se atualiza sozinha (uns 30 s; programas e modelo já instalados são pulados). Só entra
+versão que passou nos testes: a cada mudança, o GitHub instala e testa do zero num Windows,
+num Mac Intel e num Mac de chip Apple (aba Actions). Sem internet, segue com a versão que
+tem. Para forçar: `~/.claude/skills/debulhar/debulhar atualizar`.
 
 ## Usar
 

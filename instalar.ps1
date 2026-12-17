@@ -1,7 +1,8 @@
 ﻿# Instala o debulhar como skill do Claude Code no Windows: programas (winget), ambiente
 # Python, whisper.cpp, modelo e um teste no fim. Pode rodar de novo (atualiza).
 #   powershell -ExecutionPolicy Bypass -File .\instalar.ps1
-# Variáveis opcionais: DEBULHAR_DESTINO, DEBULHAR_SEM_MODELO=1, DEBULHAR_MODELO_URL.
+# Variáveis opcionais: DEBULHAR_DESTINO, DEBULHAR_SEM_MODELO=1, DEBULHAR_MODELO_URL,
+# DEBULHAR_VERSAO (commit gravado em .versao), DEBULHAR_SEM_TESTE=1.
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 $Aqui = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -48,6 +49,10 @@ if ((Test-Path "$Dest\SKILL.md") -and -not (Test-Path "$Dest\.debulhar-repo")) {
 New-Item -ItemType Directory -Force $Dest | Out-Null
 Copy-Item -Path (Join-Path $Aqui "skill\*") -Destination $Dest -Recurse -Force
 Copy-Item -Path (Join-Path $Aqui "skill\.debulhar-repo") -Destination $Dest -Force
+$versao = $env:DEBULHAR_VERSAO
+if (-not $versao) { $versao = (& git -C $Aqui rev-parse HEAD 2>$null) }
+if (-not $versao) { $versao = "desconhecida" }
+Set-Content -Path (Join-Path $Dest ".versao") -Value $versao -NoNewline
 Write-Host "ok"
 
 Passo "3/6 Ambiente Python (opencv, numpy, pillow, yt-dlp)"
@@ -98,9 +103,13 @@ Passo "6/6 Teste"
 $bash = Join-Path (Split-Path (Split-Path (Get-Command git).Source)) "bin\bash.exe"
 if (-not (Test-Path $bash)) { $bash = "$env:ProgramFiles\Git\bin\bash.exe" }
 if (-not (Test-Path $bash)) { throw "Não achei o bash do Git ($bash)." }
-& $vpy (Join-Path $Aqui "testes\teste_motor.py") $Dest
-if ($LASTEXITCODE -ne 0) { throw "testes unitários falharam" }
-& $bash (Join-Path $Aqui "testes/teste_ponta_a_ponta.sh") ($Dest -replace '\\', '/')
-if ($LASTEXITCODE -ne 0) { throw "teste de ponta a ponta falhou" }
+if ($env:DEBULHAR_SEM_TESTE -eq "1") {
+  Write-Host "pulado (DEBULHAR_SEM_TESTE=1)"
+} else {
+  & $vpy (Join-Path $Aqui "testes\teste_motor.py") $Dest
+  if ($LASTEXITCODE -ne 0) { throw "testes unitários falharam" }
+  & $bash (Join-Path $Aqui "testes/teste_ponta_a_ponta.sh") ($Dest -replace '\\', '/')
+  if ($LASTEXITCODE -ne 0) { throw "teste de ponta a ponta falhou" }
+}
 & $bash (Join-Path $Dest "debulhar") checar
 Write-Host "`nPronto. No Claude Code, peça: /debulhar <link do reel ou caminho do vídeo>"

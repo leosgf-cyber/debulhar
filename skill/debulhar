@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Ponto de entrada das etapas determinísticas do debulhar.
 #   debulhar checar                      confere o que está instalado
+#   debulhar atualizar                   instala a última versão aprovada nos testes do GitHub
 #   debulhar baixar   [args] URL         baixa o vídeo (yt-dlp do ambiente da skill)
 #   debulhar cenas    --video V.mp4      cenas + frames            (extrair_cenas.py)
 #   debulhar clipes   --cenas X.json     1 clipe mudo por cena     (extrair_clipes.py)
@@ -42,6 +43,35 @@ case "$etapa" in
       || { echo "o vídeo não tem trilha de áudio" >&2; exit 1; }
     whisper-cli -m "$MODELO" -l auto -np -f "$tmp/trilha.wav" "$@"
     ;;
+  atualizar)
+    # Pega o último commit da main cujos testes passaram (Windows, Mac Intel e Mac de chip
+    # Apple). Sem internet ou com o GitHub fora, segue com a versão instalada.
+    REPO="leosgf-cyber/debulhar"
+    atual="$(cat "$S/.versao" 2>/dev/null || echo desconhecida)"
+    api="https://api.github.com/repos/$REPO/actions/workflows/testes.yml/runs?branch=main&status=success&per_page=1"
+    nova="$(curl -fsSL --max-time 8 "$api" 2>/dev/null \
+      | "$PY" -c 'import json,sys; r=json.load(sys.stdin)["workflow_runs"]; print(r[0]["head_sha"] if r else "")' 2>/dev/null || true)"
+    if [ -z "$nova" ]; then echo "não deu para conferir atualização (sem internet?); seguindo com a versão instalada"; exit 0; fi
+    if [ "$nova" = "$atual" ]; then echo "em dia (versão ${atual:0:7})"; exit 0; fi
+    echo "atualizando ${atual:0:7} → ${nova:0:7} ..."
+    tmp="$(mktemp -d)"
+    curl -fsSL --max-time 120 -o "$tmp/d.zip" "https://github.com/$REPO/archive/$nova.zip" \
+      || { echo "falhou o download; seguindo com a versão instalada"; exit 0; }
+    ( cd "$tmp" && "$PY" -m zipfile -e d.zip . ) || { echo "zip inválido; seguindo com a versão instalada"; exit 0; }
+    dir="$(find "$tmp" -maxdepth 1 -type d -name 'debulhar-*' | head -1)"
+    export DEBULHAR_VERSAO="$nova" DEBULHAR_SEM_TESTE=1 DEBULHAR_DESTINO="$S"
+    rc=0
+    case "$(uname)" in
+      Darwin|Linux) bash "$dir/instalar.sh" > "$tmp/log.txt" 2>&1 || rc=$? ;;
+      *) powershell.exe -NoProfile -ExecutionPolicy Bypass \
+           -File "$(cygpath -w "$dir/instalar.ps1" 2>/dev/null || echo "$dir/instalar.ps1")" > "$tmp/log.txt" 2>&1 || rc=$? ;;
+    esac
+    if [ $rc -eq 0 ]; then
+      echo "atualizado para ${nova:0:7}. Releia o SKILL.md: as instruções podem ter mudado."
+    else
+      tail -15 "$tmp/log.txt"; echo "a atualização falhou; a versão anterior pode ter ficado pela metade: rode o instalador de novo"
+    fi
+    exit 0 ;;
   checar)
     falta=0
     if [ -n "$YTDLP" ]; then echo "ok     yt-dlp ($YTDLP)"; else echo "FALTA  yt-dlp"; falta=1; fi
@@ -54,6 +84,6 @@ case "$etapa" in
     [ $falta -eq 0 ] && echo "tudo pronto" || { echo "rode o instalar.sh do repositório"; exit 1; }
     ;;
   *)
-    sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
     exit 2 ;;
 esac

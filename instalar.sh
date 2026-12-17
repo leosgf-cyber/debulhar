@@ -5,7 +5,9 @@
 # Variáveis opcionais: DEBULHAR_DESTINO (padrão ~/.claude/skills/debulhar),
 # DEBULHAR_PYTHON (python a usar), DEBULHAR_SEM_MODELO=1 (não baixa o modelo),
 # DEBULHAR_MODELO_URL (outro modelo ggml, gravado no lugar do padrão),
-# DEBULHAR_SEM_BREW=1 (caminho do Mac Intel, sem Homebrew; liga sozinho no Intel).
+# DEBULHAR_SEM_BREW=1 (caminho do Mac Intel, sem Homebrew; liga sozinho no Intel),
+# DEBULHAR_VERSAO (commit instalado, gravado em .versao; a atualização automática passa),
+# DEBULHAR_SEM_TESTE=1 (pula o teste do fim; a atualização automática usa, o GitHub já testou).
 set -euo pipefail
 AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DEST="${DEBULHAR_DESTINO:-$HOME/.claude/skills/debulhar}"
@@ -79,7 +81,9 @@ fi
 mkdir -p "$DEST"
 ( cd "$AQUI/skill" && tar cf - . ) | ( cd "$DEST" && tar xf - )
 chmod +x "$DEST/debulhar"
-echo "ok"
+VERSAO="${DEBULHAR_VERSAO:-$(git -C "$AQUI" rev-parse HEAD 2>/dev/null || echo desconhecida)}"
+echo "$VERSAO" > "$DEST/.versao"
+echo "ok (versão ${VERSAO:0:7})"
 
 passo "4/5 Ambiente Python (opencv, numpy, pillow, yt-dlp)"
 [ -x "$DEST/.venv/bin/python" ] || "$PYBIN" -m venv "$DEST/.venv"
@@ -111,7 +115,11 @@ else
 fi
 
 passo "Teste"
-"$DEST/.venv/bin/python" "$AQUI/testes/teste_motor.py" "$DEST"
-bash "$AQUI/testes/teste_ponta_a_ponta.sh" "$DEST"
+if [ "${DEBULHAR_SEM_TESTE:-}" = "1" ]; then
+  echo "pulado (DEBULHAR_SEM_TESTE=1)"
+else
+  "$DEST/.venv/bin/python" "$AQUI/testes/teste_motor.py" "$DEST"
+  bash "$AQUI/testes/teste_ponta_a_ponta.sh" "$DEST"
+fi
 "$DEST/debulhar" checar || true
 printf '\nPronto. No Claude Code, peça: /debulhar <link do reel ou caminho do vídeo>\n'

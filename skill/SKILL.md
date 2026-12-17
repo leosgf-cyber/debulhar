@@ -16,12 +16,16 @@ O Bash não guarda variável entre chamadas: escreva o caminho inteiro em cada c
 No Windows o Claude Code usa o Git Bash: os mesmos comandos valem, com `~` apontando para
 a pasta do usuário.
 
-## 0. Conferir a instalação
+## 0. Atualizar e conferir a instalação
 
 ```bash
+~/.claude/skills/debulhar/debulhar atualizar
 ~/.claude/skills/debulhar/debulhar checar
 ```
-Se algo aparecer como FALTA, peça ao usuário para rodar o `instalar.sh` do repositório.
+`atualizar` instala sozinho a última versão que passou nos testes do GitHub (leva menos de
+1 s quando já está em dia). Se ele disser "atualizado", **leia este SKILL.md de novo**
+antes de seguir: as instruções podem ter mudado.
+Se o `checar` mostrar algo como FALTA, peça ao usuário para rodar o instalador do repositório.
 
 ## Passos
 
