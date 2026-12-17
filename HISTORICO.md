@@ -37,3 +37,7 @@
 
 - O Homebrew parou de gerar pacotes prontos para Mac Intel; no teste do GitHub ele compilou por mais de 1 h e falhou no whisper.cpp. No Intel o instalador agora não usa Homebrew: Python 3.12 pronto pelo uv, ffmpeg pelo imageio-ffmpeg e whisper.cpp pelo pywhispercpp (todos com pacote pronto para Intel), com `ffmpeg` e `whisper-cli` em `bin/` da skill. Sem ffprobe, motor e clipes leem duração e fps pelo opencv.
 - Volta o `brew install` simples no Mac de chip Apple (o aviso de compilação longa da v1.4 sai).
+
+## v1.6 · 17/12/2026 · contraste garantido
+
+- O selo (ex.: "texto animado") saía na cor do texto da página sobre o fundo da nota: num tema claro com nota escura, ficava preto sobre preto. Agora todo texto sobre cor (selo, nota, cabeçalho, botões, tempo da cena, títulos de seção) passa por `texto_sobre`: usa a cor do tema se ela tiver contraste suficiente (4,5:1; 3:1 para texto de destaque e secundário), senão branco ou quase preto, o que contrastar mais.

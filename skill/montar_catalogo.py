@@ -51,6 +51,34 @@ TEMAS = {
 }
 
 
+
+def _lum(cor: str):
+    """Luminância relativa (WCAG) de #rgb/#rrggbb; None se não der para ler a cor."""
+    c = str(cor or "").strip().lstrip("#")
+    if len(c) == 3:
+        c = "".join(ch * 2 for ch in c)
+    if len(c) != 6:
+        return None
+    try:
+        r, g, b = (int(c[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    except ValueError:
+        return None
+    f = lambda v: v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+
+
+def texto_sobre(fundo: str, preferida: str = "", minimo: float = 4.5) -> str:
+    """Cor de texto legível sobre `fundo`: a preferida se tiver contraste >= `minimo`:1,
+    senão branco ou quase preto, o que contrastar mais (Leo, 17/12: selo ilegível)."""
+    lf = _lum(fundo)
+    if lf is None:
+        return preferida or "inherit"
+    razao = lambda lt: (max(lf, lt) + 0.05) / (min(lf, lt) + 0.05)
+    lp = _lum(preferida)
+    if lp is not None and razao(lp) >= minimo:
+        return preferida
+    return "#ffffff" if razao(1.0) >= razao(_lum("#111111")) else "#111111"
+
 def fmt_tc(seg) -> str:
     """segundos -> 'M:SS'."""
     if not isinstance(seg, (int, float)):
@@ -344,43 +372,43 @@ def main() -> int:
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(a.titulo)}</title>
 <style>
-:root{{--bg:{tema['bg']};--fg:{tema['fg']};--mut:{tema['mut']};--ac:{tema['ac']};--bd:{tema['borda']}}}
+:root{{--bg:{tema['bg']};--fg:{texto_sobre(tema['bg'], tema['fg'])};--mut:{texto_sobre(tema['bg'], tema['mut'], 3)};--ac:{tema['ac']};--act:{texto_sobre(tema['bg'], tema['ac'], 3)};--onac:{texto_sobre(tema['ac'], '#ffffff')};--bd:{tema['borda']}}}
 *{{box-sizing:border-box}}
 body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 {tema['serif']}}}
-.hd{{background:{tema['hbg']};color:{tema['hfg']};padding:48px 40px 40px;text-align:center}}
+.hd{{background:{tema['hbg']};color:{texto_sobre(tema['hbg'], tema['hfg'])};padding:48px 40px 40px;text-align:center}}
 .rib{{display:block;margin:0 auto 18px}}
 .eyebrow{{font:600 12px/1 {tema['sans']};letter-spacing:.16em;text-transform:uppercase;opacity:.85}}
 .hd h1{{margin:10px 0 6px;font:400 40px/1.1 {tema['serif']}}}
 .hd .meta{{font:600 12px/1.5 {tema['sans']};letter-spacing:.08em;text-transform:uppercase;opacity:.7}}
 .wrap{{max-width:880px;margin:0 auto;padding:32px 40px 56px}}
 .pan{{border-top:1px solid var(--bd);padding:22px 0}}
-.pan .eyebrow{{color:var(--ac);opacity:1;margin-bottom:8px}}
+.pan .eyebrow{{color:var(--act);opacity:1;margin-bottom:8px}}
 .pan p{{margin:0;max-width:76ch}}
 .sec{{margin-top:36px}}
-.sec .eyebrow{{color:var(--ac);opacity:1}}
+.sec .eyebrow{{color:var(--act);opacity:1}}
 .sec h2{{margin:4px 0 2px;font:400 28px/1.15 {tema['serif']}}}
 .secmeta{{font:600 12px/1 {tema['sans']};color:var(--mut);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}}
-.nota{{margin:0 0 14px;padding:12px 16px;border-left:3px solid var(--ac);background:{tema['notabg']};color:{tema.get('notafg', 'inherit')};max-width:76ch}}
+.nota{{margin:0 0 14px;padding:12px 16px;border-left:3px solid var(--ac);background:{tema['notabg']};color:{texto_sobre(tema['notabg'], tema.get('notafg', ''))};max-width:76ch}}
 .seq{{display:flex;gap:18px;padding:14px 0;border-top:1px solid var(--bd)}}
 .seq img,.seq video,.seq .semimg{{flex:0 0 {a.thumb_px}px;width:{a.thumb_px}px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--bd);display:block}}
 .seq img.vert,.seq video.vert{{flex:0 0 {int(a.thumb_px * 0.56)}px;width:{int(a.thumb_px * 0.56)}px;aspect-ratio:9/16}}
 .seq video{{cursor:pointer}}
 .seq .semimg{{display:flex;align-items:center;justify-content:center;color:var(--mut)}}
 .seq .cap{{flex:1;min-width:0}}
-.seq .cap b{{font:600 13px/1 {tema['sans']};color:var(--ac);letter-spacing:.06em;display:inline-block;margin-bottom:6px}}
-.tag{{font:600 10px/1 {tema['sans']};letter-spacing:.06em;text-transform:uppercase;color:var(--fg);background:{tema['notabg']};border:1px solid var(--bd);border-radius:99px;padding:3px 8px;margin-left:8px;vertical-align:1px}}
-.tag.celeb{{color:#fff;background:var(--ac);border-color:var(--ac)}}
+.seq .cap b{{font:600 13px/1 {tema['sans']};color:var(--act);letter-spacing:.06em;display:inline-block;margin-bottom:6px}}
+.tag{{font:600 10px/1 {tema['sans']};letter-spacing:.06em;text-transform:uppercase;color:{texto_sobre(tema['notabg'], tema.get('notafg', ''))};background:{tema['notabg']};border:1px solid var(--bd);border-radius:99px;padding:3px 8px;margin-left:8px;vertical-align:1px}}
+.tag.celeb{{color:var(--onac);background:var(--ac);border-color:var(--ac)}}
 .seq .cap p{{margin:0;max-width:62ch}}
 .seq .en{{color:var(--mut);font-size:14px;margin-top:.4em}}
 @media(max-width:640px){{.seq{{flex-direction:column}}.seq img,.seq video{{width:100%;flex-basis:auto}}.seq img.vert,.seq video.vert{{width:56%}}.wrap{{padding:24px 18px 40px}}}}
 [hidden]{{display:none!important}}
 .mesclar{{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--bd);padding:10px 0;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:600 13px/1.4 {tema['sans']}}}
 .mesclar label{{cursor:pointer}}
-.mesclar select,.mesclar button{{font:inherit;padding:4px 8px;border:1px solid var(--bd);border-radius:6px;background:{tema['card']};color:var(--fg);cursor:pointer}}
-#mx-ok,#mx-salvar{{background:var(--ac);border-color:var(--ac);color:#fff}}
+.mesclar select,.mesclar button{{font:inherit;padding:4px 8px;border:1px solid var(--bd);border-radius:6px;background:{tema['card']};color:{texto_sobre(tema['card'], tema['fg'])};cursor:pointer}}
+#mx-ok,#mx-salvar{{background:var(--ac);border-color:var(--ac);color:var(--onac)}}
 #mx-info{{color:var(--mut);font-weight:400}}
-.mx-sel{{display:flex;align-items:center;gap:6px;width:max-content;margin-bottom:6px;padding:3px 10px;border:1px solid var(--ac);border-radius:99px;font:600 12px/1.4 {tema['sans']};color:var(--ac);cursor:pointer}}
-.mx-sel:has(input:checked){{background:var(--ac);color:#fff}}
+.mx-sel{{display:flex;align-items:center;gap:6px;width:max-content;margin-bottom:6px;padding:3px 10px;border:1px solid var(--ac);border-radius:99px;font:600 12px/1.4 {tema['sans']};color:var(--act);cursor:pointer}}
+.mx-sel:has(input:checked){{background:var(--ac);color:var(--onac)}}
 </style>
 <div class="hd">{rib}<div class="eyebrow">{esc(a.eyebrow)}</div>
 <h1>{esc(a.titulo)}</h1>

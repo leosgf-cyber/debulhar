@@ -66,6 +66,14 @@ class Mescla(unittest.TestCase):
 
 
 class Catalogo(unittest.TestCase):
+    def test_contraste_do_selo(self):
+        # fundo escuro com texto escuro (tema do 17/12) vira branco; amarelo pede preto
+        self.assertEqual(cat.texto_sobre("#1a1a1a", "#141414"), "#ffffff")
+        self.assertEqual(cat.texto_sobre("#1a1a1a", ""), "#ffffff")
+        self.assertEqual(cat.texto_sobre("#ffd400", "#ffffff"), "#111111")
+        self.assertEqual(cat.texto_sobre("#ffffff", "#1d2433"), "#1d2433")
+        self.assertEqual(cat.texto_sobre("#000", "#ffd400"), "#ffd400")
+
     def test_marca_refs(self):
         h = cat.marca_refs("a cena 20 e as cenas 8 a 14")
         self.assertEqual(h.count('class="ref"'), 3)
