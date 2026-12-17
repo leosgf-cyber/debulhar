@@ -22,8 +22,16 @@ if [ "$(uname)" = "Darwin" ]; then
     echo "Falta o Homebrew. Instale pelas instruções de https://brew.sh e rode este script de novo."
     exit 1
   fi
+  if [ "$(uname -m)" = "x86_64" ]; then
+    echo "Mac Intel: o Homebrew não tem mais pacotes prontos para Intel e compila na hora."
+    echo "Na primeira instalação isso pode levar de 1 a 2 horas. Deixe o Mac ligado na tomada."
+  fi
   for f in ffmpeg yt-dlp whisper-cpp; do
-    if brew list --versions "$f" >/dev/null 2>&1; then echo "ok $f"; else brew install "$f"; fi
+    if brew list --versions "$f" >/dev/null 2>&1; then echo "ok $f"; continue; fi
+    # No Intel (nível 3 de suporte) o brew às vezes devolve erro mesmo tendo instalado:
+    # vale o que ficou instalado, não o código de saída.
+    brew install "$f" || true
+    brew list --versions "$f" >/dev/null 2>&1 || { echo "Não consegui instalar $f pelo Homebrew."; exit 1; }
   done
 else
   for t in ffmpeg ffprobe yt-dlp whisper-cli python3 curl; do

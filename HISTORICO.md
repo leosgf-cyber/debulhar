@@ -26,3 +26,8 @@
 ## v1.3 · 16/12/2026 · mescla por caixinhas
 
 - A barra "Mesclar cenas" troca os dois menus (cena X com cena Y) por uma caixinha "juntar" em cada cena: um clique em "Mesclar marcadas" junta todos os grupos de cenas vizinhas marcadas de uma vez; Desfazer volta o lote inteiro. As caixinhas não vão para o HTML salvo.
+
+## v1.4 · 17/12/2026 · Mac Intel
+
+- No Mac Intel o Homebrew está no nível 3 de suporte: sem pacotes prontos, compila tudo (no teste do GitHub, 73 min só para o ffmpeg e dependências). O instalador avisa disso e passa a conferir se o programa ficou instalado, em vez de confiar no código de saída do brew, que devolveu erro depois de instalar o ffmpeg.
+- Mac Intel (macos-15-intel) entra nos testes automáticos.
