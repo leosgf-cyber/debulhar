@@ -17,12 +17,11 @@ function Recarrega-Path {
   $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
 }
 
-Passo "1/6 Programas: Git, Python, ffmpeg, yt-dlp"
+Passo "1/6 Programas: Git, Python, ffmpeg"
 $pacotes = @(
   @{ cmd = "git";    id = "Git.Git";            choco = "git" },
   @{ cmd = "python"; id = "Python.Python.3.12"; choco = "python312" },
-  @{ cmd = "ffmpeg"; id = "Gyan.FFmpeg";        choco = "ffmpeg" },
-  @{ cmd = "yt-dlp"; id = "yt-dlp.yt-dlp";      choco = "yt-dlp" }
+  @{ cmd = "ffmpeg"; id = "Gyan.FFmpeg";        choco = "ffmpeg" }
 )
 foreach ($p in $pacotes) {
   if (Tem $p.cmd) { Write-Host "ok $($p.cmd)"; continue }
@@ -51,11 +50,11 @@ Copy-Item -Path (Join-Path $Aqui "skill\*") -Destination $Dest -Recurse -Force
 Copy-Item -Path (Join-Path $Aqui "skill\.debulhar-repo") -Destination $Dest -Force
 Write-Host "ok"
 
-Passo "3/6 Ambiente Python (opencv, numpy, pillow)"
+Passo "3/6 Ambiente Python (opencv, numpy, pillow, yt-dlp)"
 $vpy = Join-Path $Dest ".venv\Scripts\python.exe"
 if (-not (Test-Path $vpy)) { & $py -m venv (Join-Path $Dest ".venv") }
 & $vpy -m pip install -q --upgrade pip
-& $vpy -m pip install -q -r (Join-Path $Dest "requirements.txt")
+& $vpy -m pip install -q -U -r (Join-Path $Dest "requirements.txt")
 if ($LASTEXITCODE -ne 0) { throw "pip falhou" }
 Write-Host "ok"
 

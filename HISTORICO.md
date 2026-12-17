@@ -31,3 +31,4 @@
 
 - No Mac Intel o Homebrew está no nível 3 de suporte: sem pacotes prontos, compila tudo (no teste do GitHub, 73 min só para o ffmpeg e dependências). O instalador avisa disso e passa a conferir se o programa ficou instalado, em vez de confiar no código de saída do brew, que devolveu erro depois de instalar o ffmpeg.
 - Mac Intel (macos-15-intel) entra nos testes automáticos.
+- yt-dlp sai do Homebrew e do winget: vai no ambiente Python da skill (`debulhar baixar`), sem compilar nada e atualizado a cada instalação. No Intel, o brew compilava um Python inteiro só para ele e falhava.

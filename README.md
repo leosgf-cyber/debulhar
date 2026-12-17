@@ -47,10 +47,11 @@ e rode de novo.
 
 ### O que o instalador faz
 
-1. instala `ffmpeg`, `yt-dlp` e o whisper.cpp (Homebrew no Mac; winget e o binário
-   oficial do whisper.cpp no Windows, junto com Git e Python se faltarem);
+1. instala `ffmpeg` e o whisper.cpp (Homebrew no Mac; winget e o binário oficial do
+   whisper.cpp no Windows, junto com Git e Python se faltarem);
 2. copia a skill para `~/.claude/skills/debulhar`;
-3. cria um ambiente Python próprio com opencv, numpy e pillow;
+3. cria um ambiente Python próprio com opencv, numpy, pillow e yt-dlp (atualizado a cada
+   instalação, porque o Instagram muda com frequência);
 4. baixa o modelo de transcrição `ggml-large-v3-turbo` (1,6 GB, só na primeira vez);
 5. roda os testes, incluindo um de ponta a ponta com um vídeo sintético.
 
@@ -92,7 +93,7 @@ _DECUPA/                 frames, clipes, planos, trilha e os textos do catálogo
 
 | Etapa | O que faz | Quem faz |
 |---|---|---|
-| Download | baixa o vídeo | `yt-dlp` |
+| Download | baixa o vídeo | `debulhar baixar` (yt-dlp) |
 | Cenas | acha os cortes com duas réguas (corte seco e dissolve), mede movimento e estabilidade por pixel, tira 3 frames por cena | `debulhar cenas` |
 | Clipes | 1 MP4 mudo de baixa qualidade por cena, mais uma folha com o 1º e o último quadro de cada uma | `debulhar clipes` |
 | Trilha | transcrição local | `debulhar trilha` (whisper.cpp) |

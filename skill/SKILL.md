@@ -29,7 +29,8 @@ Se algo aparecer como FALTA, peça ao usuário para rodar o `instalar.sh` do rep
    indicou (não pergunte se ele já disse; sem indicação, uma pasta com o id do post dentro
    da pasta atual).
    ```bash
-   yt-dlp --cookies-from-browser chrome -o "DESTINO/%(title).80s [%(id)s].%(ext)s" URL
+   ~/.claude/skills/debulhar/debulhar baixar --cookies-from-browser chrome \
+     -o "DESTINO/%(title).80s [%(id)s].%(ext)s" URL
    ```
    Instagram exige estar logado: os cookies vêm do navegador. Se der erro de login, troque
    `chrome` por `safari`, `firefox` ou `brave` (o navegador em que o usuário está logado);

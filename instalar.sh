@@ -11,7 +11,7 @@ DEST="${DEBULHAR_DESTINO:-$HOME/.claude/skills/debulhar}"
 MODELO_URL="${DEBULHAR_MODELO_URL:-https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin}"
 passo() { printf '\n== %s\n' "$*"; }
 
-passo "1/5 Programas: ffmpeg, yt-dlp, whisper.cpp"
+passo "1/5 Programas: ffmpeg, whisper.cpp"
 if [ "$(uname)" = "Darwin" ]; then
   if ! command -v brew >/dev/null 2>&1; then
     for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
@@ -26,7 +26,7 @@ if [ "$(uname)" = "Darwin" ]; then
     echo "Mac Intel: o Homebrew não tem mais pacotes prontos para Intel e compila na hora."
     echo "Na primeira instalação isso pode levar de 1 a 2 horas. Deixe o Mac ligado na tomada."
   fi
-  for f in ffmpeg yt-dlp whisper-cpp; do
+  for f in ffmpeg whisper-cpp; do
     if brew list --versions "$f" >/dev/null 2>&1; then echo "ok $f"; continue; fi
     # No Intel (nível 3 de suporte) o brew às vezes devolve erro mesmo tendo instalado:
     # vale o que ficou instalado, não o código de saída.
@@ -34,7 +34,7 @@ if [ "$(uname)" = "Darwin" ]; then
     brew list --versions "$f" >/dev/null 2>&1 || { echo "Não consegui instalar $f pelo Homebrew."; exit 1; }
   done
 else
-  for t in ffmpeg ffprobe yt-dlp whisper-cli python3 curl; do
+  for t in ffmpeg ffprobe whisper-cli python3 curl; do
     command -v "$t" >/dev/null 2>&1 || { echo "Falta $t: instale pelo gerenciador de pacotes e rode de novo."; exit 1; }
   done
 fi
@@ -68,10 +68,10 @@ mkdir -p "$DEST"
 chmod +x "$DEST/debulhar"
 echo "ok"
 
-passo "4/5 Ambiente Python (opencv, numpy, pillow)"
+passo "4/5 Ambiente Python (opencv, numpy, pillow, yt-dlp)"
 [ -x "$DEST/.venv/bin/python" ] || "$PYBIN" -m venv "$DEST/.venv"
 "$DEST/.venv/bin/python" -m pip install -q --upgrade pip
-"$DEST/.venv/bin/python" -m pip install -q -r "$DEST/requirements.txt"
+"$DEST/.venv/bin/python" -m pip install -q -U -r "$DEST/requirements.txt"
 echo "ok"
 
 passo "5/5 Modelo do whisper (1,6 GB, só na primeira vez)"

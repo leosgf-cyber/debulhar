@@ -14,6 +14,9 @@ trap 'rm -rf "$T"' EXIT
 falha() { echo "FALHOU: $*" >&2; exit 1; }
 campo() { "$PY" -c "import json,sys; d=json.load(sys.stdin); print(eval(sys.argv[1]))" "$1"; }
 
+echo "-- yt-dlp"
+"$DB" baixar --version >/dev/null || falha "yt-dlp não roda"
+
 echo "-- vídeo sintético de 4 cenas (7 s)"
 ffmpeg -v error -y \
   -f lavfi -i "color=c=0xd62828:s=640x360:r=25:d=1.5" \
