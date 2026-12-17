@@ -138,7 +138,7 @@ def barra_mesclar(ident: str) -> str:
 # Mescla takes no próprio HTML como se a decupagem sempre tivesse sido assim: o take de menor
 # número fica (com o clipe dele) e absorve a descrição dos outros numa frase só; seção no
 # formato do debulhar ("CENA N · in–out s · título") ganha o intervalo somado e a nota
-# "dur · ⚡ · estabilidade" recalculada (soma, média ponderada, pior); tudo depois renumera
+# "<dur>s. ..." a duração somada; tudo depois renumera
 # (títulos, #N, menções "cena N", totais). Nenhum registro da mescla aparece na página.
 # Estado = lista de mesclas na numeração do momento, guardada no navegador; cada mudança
 # restaura o original e reaplica a lista (Desfazer = tira a última). Salvar HTML grava a
@@ -153,16 +153,15 @@ const CHAVE='mesclas:'+location.pathname+':'+(est.id||'');
 let ops=[];try{ops=JSON.parse(localStorage.getItem(CHAVE)||'[]')}catch(e){}
 if(!Array.isArray(ops))ops=[];
 const RX_H2=/^CENA (\d+) · ([\d.]+)–([\d.]+)s · (.*)$/;
-const RX_NOTA=/^([\d.]+)s · ⚡([\d.]+) · (estável|média|tremida) no medidor\.\s*/;
-const PIOR=['estável','média','tremida'];
+const RX_NOTA=/^([\d.]+)s\.\s*/;
 const seqN=n=>$('.seq[data-n="'+n+'"]',corpo);
 const texto=cap=>$$('p',cap).find(p=>!p.classList.contains('en'));
 function mescla(lo,hi){
   const fica=seqN(lo);if(!fica||hi<=lo)return;
   const capF=$('.cap',fica),ptF=texto(capF),enF=$('p.en',capF);
   const secF=fica.closest('.sec'),h2F=secF&&$('h2',secF),mF=h2F&&RX_H2.exec(h2F.textContent);
-  const notaF=secF&&$('.nota',secF);const durs=[],movs=[],ests=[];let fim=null;
-  const leNota=nt=>{const m=nt&&RX_NOTA.exec(nt.textContent);if(m){durs.push(+m[1]);movs.push(+m[2]);ests.push(m[3])}return m};
+  const notaF=secF&&$('.nota',secF);const durs=[];let fim=null;
+  const leNota=nt=>{const m=nt&&RX_NOTA.exec(nt.textContent);if(m)durs.push(+m[1]);return m};
   const mNF=leNota(notaF);const tags=new Set($$('.tag',capF).map(t=>t.textContent));
   for(let k=lo+1;k<=hi;k++){const s=seqN(k);if(!s)continue;const cap=$('.cap',s);
     const pt=texto(cap),en=$('p.en',cap);
@@ -172,11 +171,8 @@ function mescla(lo,hi){
     if(sec&&sec!==secF){const h=$('h2',sec),m=h&&RX_H2.exec(h.textContent);if(m)fim=m[3];
       leNota($('.nota',sec));if(!$('.seq',sec))sec.remove()}}
   if(mF&&fim)h2F.textContent='CENA '+lo+' · '+mF[2]+'–'+fim+'s · '+mF[4];
-  if(mNF&&durs.length>1){const D=durs.reduce((a,b)=>a+b,0),M=movs.reduce((a,m,i)=>a+m*durs[i],0)/D;
-    const E=ests.reduce((a,e)=>PIOR.indexOf(e)>PIOR.indexOf(a)?e:a,'estável');
-    let resto=notaF.innerHTML.replace(RX_NOTA,'');
-    if(D>=0.5)resto=resto.replace(/Com menos de meio segundo, a leitura do medidor é pouco confiável\.\s*/,'');
-    notaF.innerHTML=D.toFixed(2)+'s · ⚡'+(Math.round(M*10)/10)+' · '+E+' no medidor. '+resto}
+  if(mNF&&durs.length>1){const D=durs.reduce((a,b)=>a+b,0);
+    notaF.innerHTML=D.toFixed(2)+'s. '+notaF.innerHTML.replace(RX_NOTA,'')}
   const d=hi-lo,novo=n=>n<=lo?n:(n<=hi?lo:n-d);
   $$('.seq',corpo).forEach(s=>{const n=+s.dataset.n;if(n>hi){s.dataset.n=n-d;const b=$('.cap b',s);
     if(b)b.textContent=b.textContent.replace(/#\d+\s*$/,'#'+(n-d))}});
@@ -208,13 +204,6 @@ $('#mx-salvar').onclick=()=>{const c=document.documentElement.cloneNode(true);
   a.download=decodeURIComponent(location.pathname.split('/').pop()||'resumo.html');
   document.body.appendChild(a);a.click();a.remove()};
 refaz();})();</script>"""
-
-
-# Aparece quando alguma nota traz o medidor (⚡): o símbolo sozinho não se explica.
-LEGENDA = ("<b>Como ler a nota:</b> ⚡ é o movimento na imagem, de 0 (imagem parada) a 100 "
-           "(a tela inteira muda a cada quadro); abaixo de 15 é leve, de 15 a 40 é médio, acima "
-           "de 40 é intenso. Conta câmera e assunto juntos, sem separar quem se mexe. Estável, "
-           "média ou tremida diz se esse movimento é constante ou aos trancos.")
 
 
 def carregar_tema(ref: str) -> dict:
@@ -338,8 +327,6 @@ def main() -> int:
     if mesclar:
         pan_txt = marca_contagens(marca_refs(pan_txt), len(entradas), len(secoes))
     pan = f'<div class="pan"><div class="eyebrow">Panorama</div><p>{pan_txt}</p></div>' if a.panorama else ""
-    leg = (f'<p class="leg">{LEGENDA}</p>'
-           if any("⚡" in str(s.get("nota", "")) for s in secoes) else "")
     dur = fmt_tc(entradas[-1].get("t")) if entradas else ""
     meta = " · ".join(x for x in [
         f"{len(entradas)} takes", f"{len(secoes)} seções" if secoes else "",
@@ -361,8 +348,6 @@ body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 {tema['serif']
 .pan{{border-top:1px solid var(--bd);padding:22px 0}}
 .pan .eyebrow{{color:var(--ac);opacity:1;margin-bottom:8px}}
 .pan p{{margin:0;max-width:76ch}}
-.leg{{margin:0;padding:0 0 18px;font:13px/1.55 {tema['sans']};color:var(--mut);max-width:76ch}}
-.leg b{{color:var(--fg)}}
 .sec{{margin-top:36px}}
 .sec .eyebrow{{color:var(--ac);opacity:1}}
 .sec h2{{margin:4px 0 2px;font:400 28px/1.15 {tema['serif']}}}
@@ -389,7 +374,7 @@ body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 {tema['serif']
 <div class="hd">{rib}<div class="eyebrow">{esc(a.eyebrow)}</div>
 <h1>{esc(a.titulo)}</h1>
 <div class="meta">{marca_contagens(esc(meta), len(entradas), len(secoes)) if mesclar else esc(meta)}</div></div>
-<div class="wrap">{barra_mesclar(ident) if mesclar else ''}<div id="corpo">{pan}{leg}{''.join(corpo)}</div></div>{JS_CLIPES if n_clipes else ''}{JS_MESCLAR if mesclar else ''}</html>"""
+<div class="wrap">{barra_mesclar(ident) if mesclar else ''}<div id="corpo">{pan}{''.join(corpo)}</div></div>{JS_CLIPES if n_clipes else ''}{JS_MESCLAR if mesclar else ''}</html>"""
 
     saida = Path(a.saida) if a.saida else Path(a.descricoes).parent / "resumo.html"
     saida.write_text(doc, encoding="utf-8")

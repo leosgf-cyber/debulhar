@@ -24,11 +24,9 @@ import time
 from pathlib import Path
 
 PIOR = ["estavel", "media", "tremida"]
-EST = {"estavel": "estável", "media": "média", "tremida": "tremida"}
 RX_REF = re.compile(r"\b([Cc]enas?) (\d+)((?:(?:, | e | a | ou )\d+)*)")
 RX_NOME = re.compile(r"^CENA (\d+) · ([\d.]+)–([\d.]+)s · (.*)$")
-RX_NOTA = re.compile(r"^[\d.]+s · ⚡[\d.]+ · \S+ no medidor\.\s*")
-AVISO_CURTA = "Com menos de meio segundo, a leitura do medidor é pouco confiável."
+RX_NOTA = re.compile(r"^[\d.]+s\.\s*")
 
 
 def le_faixas(txt: str, total: int) -> list:
@@ -167,12 +165,7 @@ def main() -> int:
             if m and de in fica:
                 p = novos_planos[novo[de] - 1]
                 s["nome"] = f"CENA {novo[de]} · {p['in']:.2f}–{p['out']:.2f}s · {m.group(4)}"
-                resto = RX_NOTA.sub("", s.get("nota", ""))
-                if p["dur"] >= 0.5:
-                    resto = resto.replace(AVISO_CURTA, "").strip()
-                if p.get("movimento") is not None and p.get("estabilidade"):
-                    s["nota"] = (f"{p['dur']:.2f}s · ⚡{p['movimento']:g} · "
-                                 f"{EST[p['estabilidade']]} no medidor. {resto}").strip()
+                s["nota"] = f"{p['dur']:.2f}s. " + RX_NOTA.sub("", s.get("nota", ""))
             elif m:
                 s["nome"] = f"CENA {novo[int(m.group(1))]} · {m.group(2)}–{m.group(3)}s · {m.group(4)}"
             for k in ("nota", "eyebrow"):

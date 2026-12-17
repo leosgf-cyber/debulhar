@@ -17,3 +17,8 @@
 - Texto sempre em UTF-8 (acentos e ⚡ no Windows); o comando `debulhar` acha o Python do ambiente no Windows.
 - Cookies do Instagram no Windows pelo Firefox.
 - Testes automáticos no GitHub Actions: instalação do zero + testes em Windows e Mac a cada mudança (com o modelo tiny, para ser rápido).
+
+## v1.2 · 16/12/2026 · nota sem medidor
+
+- A nota de cada cena começa só pela duração (`1.25s. ...`): saíram o número de movimento (⚡) e "estável/média/tremida", que não dizem quem se mexe e quase não variam entre cenas. A legenda que explicava o ⚡ saiu junto. O movimento continua medido no JSON dos planos, para uso interno.
+- Mescla (barra do HTML e `debulhar mesclar`) passa a somar só a duração da nota.

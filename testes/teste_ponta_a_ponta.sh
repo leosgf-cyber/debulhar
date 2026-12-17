@@ -48,9 +48,7 @@ for i, p in enumerate(planos, 1):
                   key=lambda x: abs(x[1] - meio))
     manter.append(str(int(nome.split("_")[1])))
     descs.append({"n": i, "t": t, "img": nome, "desc": f"Cena de teste {i}, depois da cena {max(1, i - 1)}."})
-    est = {"estavel": "estável", "media": "média", "tremida": "tremida"}.get(p["estabilidade"])
-    nota = (f"{p['dur']:.2f}s · ⚡{p['movimento']:g} · {est} no medidor. Quadro sintético."
-            if est and p["movimento"] is not None else f"{p['dur']:.2f}s · medidor sem leitura.")
+    nota = f"{p['dur']:.2f}s. Quadro sintético."
     secs.append({"eyebrow": "Teste", "nome": f"CENA {i} · {p['in']:.2f}–{p['out']:.2f}s · Cena {i}",
                  "de": i, "ate": i, "nota": nota})
 (D / "descricoes.json").write_text(json.dumps(descs, ensure_ascii=False))
@@ -74,7 +72,6 @@ echo "-- catálogo"
 catalogo 4
 [ "$(conta 'class="seq"')" = "4" ] || falha "catálogo sem 4 takes"
 [ "$(conta '<video class="clip')" = "4" ] || falha "catálogo sem 4 clipes"
-[ "$(conta 'class="leg"')" = "1" ] || falha "legenda do medidor não apareceu"
 [ "$(conta 'id="mx-liga"')" = "1" ] || falha "barra de mescla não apareceu"
 [ "$(conta 'class="semimg"')" = "0" ] || falha "take sem imagem"
 

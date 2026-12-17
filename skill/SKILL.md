@@ -41,7 +41,7 @@ Se algo aparecer como FALTA, peça ao usuário para rodar o `instalar.sh` do rep
    ```bash
    ~/.claude/skills/debulhar/debulhar cenas --video "CAMINHO.mp4"
    ```
-   Sai um JSON com os planos (in, out, ⚡movimento de 0 a 100, estabilidade) e até
+   Sai um JSON com os planos (in, out, movimento de 0 a 100, estabilidade) e até
    3 frames por cena em `_DECUPA/frames/` (início, meio e fim do plano).
 
 3. **Clipes** (1 MP4 mudo por cena, baixa qualidade de propósito: é prévia; 360 px,
@@ -80,11 +80,11 @@ Se algo aparecer como FALTA, peça ao usuário para rodar o `instalar.sh` do rep
    - `secoes.json`: 1 seção por cena, `{eyebrow, nome, de, ate, nota}`, com
      `de` = `ate` = n. `nome` no formato fixo `CENA N · in–out s · título`
      (ex.: `CENA 3 · 4.50–5.96s · Falando para a câmera`) e `nota` começando com
-     `<dur>s · ⚡<mov> · <estável|média|tremida> no medidor.`, seguida de enquadramento e
-     cor. A mescla do catálogo lê esses dois formatos: não mude. Cena com menos de 0,5 s
-     ganha, depois do prefixo, a frase "Com menos de meio segundo, a leitura do medidor é
-     pouco confiável." Sem leitura do medidor (movimento vazio), escreva só
-     `<dur>s · medidor sem leitura.`. `eyebrow` agrupa cenas (look, lugar, bloco).
+     `<dur>s.` (ex.: `1.25s. Close frontal, fundo de madeira.`), seguida de enquadramento e
+     cor. A mescla do catálogo lê esses dois formatos: não mude. Não ponha o número de
+     movimento nem "estável/média/tremida" na nota: o número não diz quem se mexe e quase
+     não varia entre cenas; ele fica no JSON dos planos para uso interno (achar emenda
+     suspeita, por exemplo). `eyebrow` agrupa cenas (look, lugar, bloco).
    - `selos.json`: só elementos GRÁFICOS sobre a imagem (cartela, logo animado, legenda),
      ex.: `{"7": ["cartela · logo"]}`. Letreiro filmado na cena não é selo (vai na
      descrição). Não ponha selo "vertical": o montador detecta retrato sozinho.
@@ -115,7 +115,6 @@ Se algo aparecer como FALTA, peça ao usuário para rodar o `instalar.sh` do rep
    ```
    Confira que a linha `OK ...` diz N takes e N clipes, com N = número de cenas.
    O catálogo traz:
-   - uma legenda do ⚡ (aparece sozinha quando as notas têm o medidor);
    - a barra "Mesclar cenas", que junta cenas no próprio HTML como se a decupagem sempre
      tivesse sido assim: renumera títulos, `#N`, menções "cena N" e totais, recalcula a
      nota e não deixa nenhum registro da mescla. Desfazer volta, o navegador guarda, e
@@ -133,7 +132,7 @@ contínuo), o erro é da decupagem: corrija nos DADOS, não na barra do HTML.
 ```bash
 ~/.claude/skills/debulhar/debulhar mesclar --decupa "DESTINO/_DECUPA" --mesclas "12-13,24-25"
 ```
-Números na numeração atual. O comando junta os planos (duração soma, ⚡ média ponderada,
+Números na numeração atual. O comando junta os planos (duração soma, movimento em média ponderada,
 estabilidade a pior), renumera descrições, seções, menções "cena N" e o panorama, manda
 frames e clipes velhos para `descartados/` e refaz os clipes. Depois:
 1. reescreva `desc` e o texto da `nota` das cenas em `reescrever` como um texto só;

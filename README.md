@@ -2,8 +2,7 @@
 
 Skill para o [Claude Code](https://claude.com/claude-code) que transforma um vídeo curto
 (reel do Instagram, TikTok, Shorts ou arquivo local) num **catálogo cena a cena**: um
-arquivo HTML único com um clipe mudo em loop por cena, descrição de cada uma, medida de
-movimento e estabilidade, trilha transcrita e um panorama do filme.
+arquivo HTML único com um clipe mudo em loop por cena, descrição de cada uma, trilha transcrita e um panorama do filme.
 
 O catálogo abre em qualquer navegador (iPhone inclusive), funciona sem internet e é leve
 o bastante para mandar por WhatsApp.
@@ -79,12 +78,8 @@ _DECUPA/                 frames, clipes, planos, trilha e os textos do catálogo
 
 ## Como ler o catálogo
 
-- Cada cena tem um título `CENA N · início–fim s · título` e uma nota como
-  `1.25s · ⚡7 · estável no medidor`.
-- **⚡** é o movimento na imagem, de 0 (imagem parada) a 100 (a tela inteira muda a cada
-  quadro): abaixo de 15 é leve, de 15 a 40 é médio, acima de 40 é intenso. Conta câmera e
-  assunto juntos.
-- **Estável, média ou tremida** diz se esse movimento é constante ou aos trancos.
+- Cada cena tem um título `CENA N · início–fim s · título` e uma nota com a duração,
+  o enquadramento e a cor, como `1.25s. Close frontal, fundo de madeira.`
 - A barra **Mesclar cenas** junta cenas que o detector separou à toa. A numeração e os
   totais se refazem como se tivesse sido sempre assim; **Desfazer** volta e
   **Salvar HTML** baixa a versão limpa. Se pedir a mescla no chat, o Claude corrige direto
