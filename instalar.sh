@@ -86,7 +86,9 @@ passo "4/5 Ambiente Python (opencv, numpy, pillow, yt-dlp)"
 "$DEST/.venv/bin/python" -m pip install -q --upgrade pip
 "$DEST/.venv/bin/python" -m pip install -q -U -r "$DEST/requirements.txt"
 if [ "$SEM_BREW" = "1" ]; then
-  "$DEST/.venv/bin/python" -m pip install -q -U pywhispercpp imageio-ffmpeg
+  # pywhispercpp 1.2.0 é a última com pacote pronto para Intel; a mais nova compila e
+  # fica apontando para a pasta temporária da compilação. --only-binary proíbe compilar.
+  "$DEST/.venv/bin/python" -m pip install -q -U --only-binary=:all: "pywhispercpp==1.2.0" imageio-ffmpeg
   mkdir -p "$DEST/bin"
   ln -sf "$("$DEST/.venv/bin/python" -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" "$DEST/bin/ffmpeg"
   printf '#!/bin/sh\nexec "%s/.venv/bin/python" "%s/whisper_py.py" "$@"\n' "$DEST" "$DEST" > "$DEST/bin/whisper-cli"
