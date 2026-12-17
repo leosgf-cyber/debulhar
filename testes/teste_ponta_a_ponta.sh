@@ -94,7 +94,7 @@ if grep -qi "mesclad" "$T/catalogo.html"; then falha "catálogo cita a mescla"; 
 
 if [ -f "${DEBULHAR_MODELO:-$SK/modelos/ggml-large-v3-turbo.bin}" ]; then
   echo "-- trilha"
-  "$DB" trilha "$T/teste.mp4" >/dev/null 2>&1 || falha "whisper não rodou"
+  "$DB" trilha "$T/teste.mp4" > "$T/trilha.log" 2>&1 || { tail -20 "$T/trilha.log"; falha "whisper não rodou"; }
 else
   echo "-- trilha pulada (modelo do whisper não baixado)"
 fi
