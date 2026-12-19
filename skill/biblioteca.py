@@ -33,7 +33,6 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 PORTA = 4848
-RX_ID = re.compile(r"^[0-9a-f]{12}$")
 RX_URL = re.compile(r"(?:https?://)?(?:www\.)?(?:instagram\.com|tiktok\.com|youtube\.com|youtu\.be|vimeo\.com)"
                     r"/[^\s·<>\"']+", re.I)
 RX_NOME = re.compile(r"^CENA \d+ · ([\d.]+)–([\d.]+)s · (.*)$")
@@ -49,13 +48,28 @@ def vazio() -> dict:
     return {"versao": 1, "itens": [], "colecoes": []}
 
 
+def insiste(f):
+    """No Windows, trocar ou ler um arquivo que outro processo tem aberto dá erro por um instante."""
+    for _ in range(20):
+        try:
+            return f()
+        except PermissionError:
+            time.sleep(0.05)
+    return f()
+
+
 def ler() -> dict:
     """Arquivo estragado levanta erro em vez de virar biblioteca vazia (gravar por cima
     apagaria a organização da pessoa)."""
     arq = base() / "biblioteca.json"
     if not arq.exists():
         return vazio()
-    return json.loads(arq.read_text(encoding="utf-8"))
+    d = json.loads(insiste(lambda: arq.read_text(encoding="utf-8")))
+    if not isinstance(d, dict) or not isinstance(d.get("itens"), list) or not isinstance(d.get("colecoes"), list):
+        raise ValueError(f"{arq} não está no formato da biblioteca")
+    if d.get("versao") != 1:
+        raise ValueError("biblioteca gravada por uma versão mais nova do debulhar: atualize a skill")
+    return d
 
 
 @contextlib.contextmanager
@@ -83,7 +97,7 @@ def editar():
         novo.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
         if arq.exists():
             shutil.copy2(arq, b / "biblioteca.json.anterior")
-        os.replace(novo, arq)
+        insiste(lambda: os.replace(novo, arq))
     finally:
         with contextlib.suppress(OSError):
             trava.unlink()
@@ -189,7 +203,8 @@ def registrar(catalogo: Path, decupa: Path, categoria: str = "", capa: int = 0) 
     descs = le_descricoes(decupa / "descricoes.json")
     if not descs:
         raise ValueError("descricoes.json sem cenas")
-    ident = hashlib.sha1(str(decupa).encode("utf-8")).hexdigest()[:12]
+    # o nome do catálogo entra na conta: dois vídeos salvos na mesma pasta dividem o _DECUPA
+    ident = hashlib.sha1(f"{decupa}|{catalogo.name}".encode("utf-8")).hexdigest()[:12]
     secoes = {s.get("de"): s for s in le_json(decupa / "secoes.json", []) if isinstance(s, dict)}
 
     # cabeçalho do próprio catálogo: vale também para os montados antes da biblioteca
@@ -224,7 +239,7 @@ def registrar(catalogo: Path, decupa: Path, categoria: str = "", capa: int = 0) 
             shutil.copyfile(orig, dest)
     novo = copias / f"{ident}.novo"
     novo.write_text(pagina, encoding="utf-8")
-    os.replace(novo, copias / f"{ident}.html")
+    insiste(lambda: os.replace(novo, copias / f"{ident}.html"))
 
     with editar() as d:
         item = next((i for i in d["itens"] if i["id"] == ident), None)
@@ -307,7 +322,7 @@ class Pedido(BaseHTTPRequestHandler):
         self.manda(json.dumps(obj, ensure_ascii=False).encode("utf-8"),
                    "application/json; charset=utf-8", status)
 
-    def manda_arquivo(self, arq: Path, tipo: str):
+    def manda_arquivo(self, arq: Path, tipo: str, extra=()):
         if not arq.is_file():
             return self.manda_json({"erro": "arquivo não encontrado"}, 404)
         corpo = arq.read_bytes()
@@ -316,8 +331,8 @@ class Pedido(BaseHTTPRequestHandler):
             a = int(faixa.group(1))
             b = min(int(faixa.group(2) or len(corpo) - 1), len(corpo) - 1)
             return self.manda(corpo[a:b + 1], tipo, 206,
-                              [("Content-Range", f"bytes {a}-{b}/{len(corpo)}"), ("Accept-Ranges", "bytes")])
-        self.manda(corpo, tipo, 200, [("Accept-Ranges", "bytes")])
+                              [("Content-Range", f"bytes {a}-{b}/{len(corpo)}"), ("Accept-Ranges", "bytes"), *extra])
+        self.manda(corpo, tipo, 200, [("Accept-Ranges", "bytes"), *extra])
 
     def do_GET(self):
         if not self.host_ok():
@@ -332,12 +347,15 @@ class Pedido(BaseHTTPRequestHandler):
                 d = ler()
                 return self.manda_json({"itens": [i for i in d["itens"] if not i.get("fora")],
                                         "colecoes": d["colecoes"], "categorias": categorias(d)})
-            m = re.match(r"^/(catalogo|capa|clipe)/([0-9a-f]{12})$", rota)
+            m = re.match(r"^/(catalogo|capa|clipe)/([0-9a-f]{12})(?:/[^/]*)?$", rota)
             if m:
                 pasta, fim, tipo = {"catalogo": ("catalogos", "html", "text/html; charset=utf-8"),
                                     "capa": ("midia", "jpg", "image/jpeg"),
                                     "clipe": ("midia", "mp4", "video/mp4")}[m.group(1)]
-                return self.manda_arquivo(base() / pasta / f"{m.group(2)}.{fim}", tipo)
+                # o catálogo pode ter vindo de outra pessoa: abre isolado, sem alcançar a biblioteca
+                isola = ([("Content-Security-Policy", "sandbox allow-scripts allow-downloads allow-modals allow-popups")]
+                         if m.group(1) == "catalogo" else [])
+                return self.manda_arquivo(base() / pasta / f"{m.group(2)}.{fim}", tipo, isola)
         except (OSError, ValueError) as e:
             return self.manda_json({"erro": f"não consegui ler a biblioteca: {e}"}, 500)
         self.manda_json({"erro": "não encontrado"}, 404)
@@ -385,9 +403,12 @@ class Servidor(ThreadingHTTPServer):
     allow_reuse_address = os.name != "nt"      # no Windows isso deixaria dois na mesma porta
 
 
+DIRETO = urllib.request.build_opener(urllib.request.ProxyHandler({}))      # ignora proxy do sistema
+
+
 def saude(porta: int):
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{porta}/api/saude", timeout=1.5) as r:
+        with DIRETO.open(f"http://127.0.0.1:{porta}/api/saude", timeout=1.5) as r:
             d = json.loads(r.read())
             return d if isinstance(d, dict) and d.get("app") == "debulhar" else None
     except (OSError, ValueError):
@@ -396,7 +417,7 @@ def saude(porta: int):
 
 def manda_sair(porta: int) -> None:
     with contextlib.suppress(OSError):
-        urllib.request.urlopen(urllib.request.Request(
+        DIRETO.open(urllib.request.Request(
             f"http://127.0.0.1:{porta}/api/sair", data=b"{}", method="POST",
             headers={"X-Debulhar": "1"}), timeout=3).read()
     for _ in range(40):

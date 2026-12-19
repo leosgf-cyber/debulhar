@@ -136,9 +136,10 @@ O comando `~/.claude/skills/debulhar/debulhar checar` mostra o que está instala
 ## Desinstalar
 
 ```bash
+~/.claude/skills/debulhar/debulhar painel --parar
 rm -rf ~/.claude/skills/debulhar
 ```
-No Windows: apague a pasta `.claude\skills\debulhar` dentro da sua pasta de usuário.
+No Windows: rode o primeiro comando no Git Bash e apague a pasta `.claude\skills\debulhar` dentro da sua pasta de usuário.
 
 A biblioteca continua em `~/.debulhar`. Apague essa pasta também só se não quiser mais os
 catálogos guardados nela.

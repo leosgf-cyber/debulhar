@@ -70,7 +70,7 @@ def _lum(cor: str):
 
 def texto_sobre(fundo: str, preferida: str = "", minimo: float = 4.5) -> str:
     """Cor de texto legível sobre `fundo`: a preferida se tiver contraste >= `minimo`:1,
-    senão branco ou quase preto, o que contrastar mais (Leo, 17/12: selo ilegível)."""
+    senão branco ou quase preto, o que contrastar mais."""
     lf = _lum(fundo)
     if lf is None:
         return preferida or "inherit"

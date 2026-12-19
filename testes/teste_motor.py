@@ -149,6 +149,26 @@ class Biblioteca(unittest.TestCase):
                          ("Meu nome", "Hotel", ["Luz"], True, "ver de novo"))
         self.assertEqual(len(bib.ler()["itens"]), 1)
 
+    def test_dois_videos_na_mesma_pasta(self):
+        pag, d = self.reel()
+        a = bib.registrar(pag, d, "Hotel")
+        outra = pag.with_name("Y_catalogo.html")
+        outra.write_text("<title>Outro filme</title>", encoding="utf-8")
+        b = bib.registrar(outra, d)
+        self.assertNotEqual(a["id"], b["id"])
+        self.assertEqual([(i["titulo"], i["categoria"]) for i in bib.ler()["itens"]],
+                         [("Filme & Cia", "Hotel"), ("Outro filme", "")])
+
+    def test_formato_estranho_ou_mais_novo_nao_e_tocado(self):
+        pag, d = self.reel()
+        bib.base().mkdir(parents=True)
+        arq = bib.base() / "biblioteca.json"
+        for txt in ("[]", '{"versao": 2, "itens": [], "colecoes": []}'):
+            arq.write_text(txt, encoding="utf-8")
+            with self.assertRaises(ValueError):
+                bib.registrar(pag, d)
+            self.assertEqual(arq.read_text(encoding="utf-8"), txt)
+
     def test_colecoes(self):
         pag, d = self.reel()
         bib.registrar(pag, d)
@@ -197,6 +217,7 @@ class Biblioteca(unittest.TestCase):
             c.request(metodo, rota, corpo, {k.replace("_", "-"): v for k, v in cab.items()})
             r = c.getresponse()
             saida = r.status, r.read()
+            self.csp = r.getheader("Content-Security-Policy") or ""
             c.close()
             return saida
         try:
@@ -204,6 +225,9 @@ class Biblioteca(unittest.TestCase):
             self.assertEqual(pede("GET", "/api/itens", Host="site-de-fora.com")[0], 403)
             self.assertEqual(pede("GET", f"/clipe/{ident}", Range="bytes=2-4"), (206, b"234"))
             self.assertEqual(pede("GET", "/catalogo/../../x")[0], 404)
+            self.assertEqual(pede("GET", f"/catalogo/{ident}/X_catalogo.html")[0], 200)
+            self.assertTrue(self.csp.startswith("sandbox"))             # sem isso, alcança a API
+            self.assertNotIn("same-origin", self.csp)
             mud = json.dumps({"id": ident, "categoria": "Hotel"})
             self.assertEqual(pede("POST", "/api/item", mud)[0], 403)
             self.assertEqual(bib.ler()["itens"][0]["categoria"], "")

@@ -154,6 +154,8 @@ categoria, coleções, favoritos e notas.
   guardado: leia o AVISO e resolva.
 - Se a biblioteca estiver vazia e a pessoa já tiver debulhado antes, ofereça `importar` e
   pergunte em que pasta estão.
+- No painel, a mescla feita na barra não fica guardada ao fechar a página: "Salvar HTML"
+  baixa a versão mesclada; para valer na biblioteca, faça a mescla nos dados.
 - O painel abre só neste computador. No celular, mande o HTML do catálogo.
 - Não edite `~/.debulhar/biblioteca.json` à mão. A versão anterior fica em
   `biblioteca.json.anterior`.
@@ -166,7 +168,8 @@ pessoa pedir.
 
 - **Catálogo:** o montador acha a pasta `clipes` sozinho e para com erro se faltar clipe de
   alguma cena. `--sem-clipes` só a pedido.
-- **Artefato:** use o próprio catálogo, montado sem `--mesclar` (a página do artefato não
+- **Artefato:** use o próprio catálogo, montado sem `--mesclar`, com outro nome em `--saida` e
+  com `--fora-da-biblioteca` (já está lá) (a página do artefato não
   deixa baixar arquivo, então "Salvar HTML" não funcionaria lá).
 - **Página escrita à parte (resumo curto, celular):** copie do catálogo os
   `<video class="clip" poster=... data-mp4=... muted loop playsinline>` e o script

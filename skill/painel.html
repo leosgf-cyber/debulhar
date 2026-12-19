@@ -84,6 +84,7 @@ async function pede(rota,corpo){
 const carrega=async()=>{D=await pede('/api/itens');desenha()};
 const salva=async(rota,corpo)=>{try{await pede(rota,corpo);await carrega();return true}catch(e){avisa(e.message);return false}};
 
+const abre=i=>'/catalogo/'+i.id+'/'+encodeURIComponent(String(i.catalogo||'catalogo.html').split(/[\\/]/).pop());   // nome do arquivo no Salvar HTML
 const pergunta=(titulo,{dica='',valor='',ok='Salvar',texto=true}={})=>new Promise(res=>{const d=$('#pergunta'),t=$('#p-txt');
   $('#p-h').textContent=titulo;$('#p-dica').textContent=dica;$('#p-dica').hidden=!dica;$('#p-ok').textContent=ok;t.hidden=!texto;t.value=valor;
   const fecha=v=>{d.close();res(v)};
@@ -106,14 +107,14 @@ function trecho(cena,termos){ // pedaço da cena em volta da palavra achada
   return el('p',{className:'acha'},'Cena '+cena.n+': '+(a?'…':'')+letras.slice(a,p).join(''),el('mark',{},letras.slice(p,f).join('')),letras.slice(f,f+60).join('')+(f+60<letras.length?'…':''))}
 
 function cartao(i,achou,termos){
-  const tela=el('a',{className:'tela',href:'/catalogo/'+i.id,target:'_blank',rel:'noopener','aria-label':'Abrir '+i.titulo});
+  const tela=el('a',{className:'tela',href:abre(i),target:'_blank',rel:'noopener','aria-label':'Abrir '+i.titulo});
   if(i.clipe){const v=el('video',{src:'/clipe/'+i.id,muted:true,loop:true,playsInline:true,preload:'none'});if(i.capa)v.poster='/capa/'+i.id;tela.append(v);tocar.observe(v)}
   else if(i.capa)tela.append(el('img',{src:'/capa/'+i.id,alt:'',loading:'lazy'}));
   const li=el('li',{className:'it'});
   if(escolhendo){const c=el('input',{type:'checkbox',checked:marcados.has(i.id),'aria-label':'Selecionar '+i.titulo});
     c.onchange=()=>{c.checked?marcados.add(i.id):marcados.delete(i.id);contaLote()};li.append(el('label',{className:'marca'},c));
     tela.onclick=e=>{e.preventDefault();c.click()}}
-  li.append(tela,el('h3',{},el('a',{href:'/catalogo/'+i.id,target:'_blank',rel:'noopener',textContent:i.titulo})),
+  li.append(tela,el('h3',{},el('a',{href:abre(i),target:'_blank',rel:'noopener',textContent:i.titulo})),
     el('p',{textContent:[i.cenas.length+(i.cenas.length===1?' cena':' cenas'),dura(i.dur),i.criado.slice(0,10).split('-').reverse().join('/')].join(' · ')}));
   const onde=[i.categoria,...i.colecoes].filter(Boolean);if(onde.length)li.append(el('p',{textContent:onde.join(', ')}));
   if(achou.cena)li.append(trecho(achou.cena,termos));
