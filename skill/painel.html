@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biblioteca · debulhar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23143d2b'/%3E%3Cellipse cx='16' cy='16' rx='6' ry='11' fill='%23ffc928'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--fundo:light-dark(#fff,#0e1512);--tinta:light-dark(#14211b,#edf3ef);--suave:light-dark(#56645d,#9fb0a7);
+--linha:light-dark(#d9e0dc,#29352f);--campo:light-dark(#f1f5f2,#18221d);--palha:#143d2b;--milho:#ffc928;--foco:light-dark(#143d2b,#ffc928)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+header{background:var(--palha);color:#fff;padding:22px clamp(16px,3vw,36px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 28px;align-items:center}
+header :focus-visible{outline-color:var(--milho)}
+h1{margin:0;font-size:28px;line-height:1.05;font-weight:750;letter-spacing:-.02em}
+#busca{width:100%;max-width:640px;min-height:46px;padding:0 16px;border:0;border-radius:8px;background:#fff;color:#14211b}
+#busca::placeholder{color:#5c6b63}
+.bt{min-height:44px;padding:0 16px;border:1px solid var(--linha);border-radius:8px;background:var(--fundo);font-weight:600}
+.bt:hover{border-color:var(--suave)}.forte{background:var(--milho);border-color:var(--milho);color:#14211b}.forte:hover{background:#ffd75c}
+.casca{display:grid;grid-template-columns:236px minmax(0,1fr);gap:32px;padding:24px clamp(16px,3vw,36px) 96px}
+nav h2{font-size:14px;color:var(--suave);font-weight:600;margin:22px 0 4px;display:flex;justify-content:space-between;align-items:center}
+nav .linha{display:flex;align-items:center}
+nav .ir{flex:1;display:flex;justify-content:space-between;gap:8px;min-height:40px;align-items:center;padding:0 10px;border:0;border-radius:7px;background:none;text-align:start}
+nav .ir span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav .ir span:last-child{color:var(--suave);font-variant-numeric:tabular-nums}
+nav .ir:hover{background:var(--campo)}nav .ir[aria-current=true]{background:var(--palha);color:#fff}nav .ir[aria-current=true] span:last-child{color:#fff}
+.mini{border:0;background:none;min-width:36px;min-height:36px;border-radius:7px;color:var(--suave)}.mini:hover{background:var(--campo);color:var(--tinta)}
+.topo{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:18px}.topo h2{margin:0;font-size:22px;line-height:1.2;flex:1;overflow-wrap:anywhere}
+select{min-height:44px;padding:0 10px;border:1px solid var(--linha);border-radius:8px;background:var(--fundo)}
+#grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:26px 20px;list-style:none;margin:0;padding:0}
+.it{display:flex;flex-direction:column;position:relative}
+.tela{display:block;position:relative;aspect-ratio:1;background:#0a0f0c;border-radius:10px;overflow:hidden}
+.tela img,.tela video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.it h3{margin:10px 0 0;font-size:16px;line-height:1.3;overflow-wrap:anywhere}.it h3 a{color:inherit;text-decoration:none}.it h3 a:hover{text-decoration:underline}
+.it p{margin:3px 0 0;font-size:14px;color:var(--suave);overflow-wrap:anywhere}.it .acha{color:var(--tinta)}mark{background:var(--milho);color:#14211b}
+.acoes{display:flex;align-items:center;gap:4px;margin-top:8px}.acoes .bt{min-height:38px;font-size:14px;padding:0 12px}
+.fav{border:0;background:none;width:44px;height:40px;font-size:22px;line-height:1;color:var(--suave)}.fav[aria-pressed=true]{color:light-dark(#b07a00,#ffc928)}
+.marca{position:absolute;top:8px;left:8px;z-index:2;width:44px;height:44px;display:grid;place-items:center;background:#fff;border-radius:8px}.marca input{width:22px;height:22px;accent-color:var(--palha)}
+.vazio{padding:48px 0;max-width:56ch}.vazio h3{margin:0 0 6px;font-size:20px}code{background:var(--campo);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
+#lote{position:fixed;inset:auto 0 0;background:var(--palha);color:#fff;padding:12px clamp(16px,3vw,36px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;z-index:5}#lote .bt,#lote select{color:var(--tinta)}#lote .forte{color:#14211b}#lote b{flex:1 0 120px}
+dialog{border:0;border-radius:14px;padding:0;width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--fundo);color:var(--tinta)}dialog::backdrop{background:#06100bb0}
+dialog form{padding:22px;display:grid;gap:16px}dialog h2{margin:0;font-size:22px}label.c,fieldset{display:grid;gap:6px;font-weight:600;border:0;padding:0;margin:0}legend{padding:0;margin-bottom:6px}
+dialog input[type=text],textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--linha);border-radius:8px;background:var(--campo);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.chips label{display:flex;gap:8px;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--linha);border-radius:8px;font-weight:400}.chips input{accent-color:var(--palha);width:18px;height:18px}
+.pe{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}.pe .esq{margin-inline-end:auto}.dica{margin:0;font-size:14px;color:var(--suave);font-weight:400;overflow-wrap:anywhere}
+#aviso{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#14211b;color:#fff;border:1px solid #42544a;padding:10px 16px;border-radius:9px;z-index:9;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 24px)}#aviso button{background:none;border:0;color:var(--milho);font-weight:700;min-height:36px}
+@media(max-width:820px){header{grid-template-columns:minmax(0,1fr) auto}#busca{grid-column:1/-1;order:3;max-width:none}.casca{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:14px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav>div{display:flex;gap:6px;flex:none}nav h2{margin:0;flex:none;gap:4px}nav .linha{flex:none}nav .ir{border:1px solid var(--linha);min-height:44px;white-space:nowrap}
+#grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.acoes{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header><h1>Biblioteca</h1><input id="busca" type="search" placeholder="Buscar por título, autor ou o que acontece numa cena" aria-label="Buscar na biblioteca"><button class="bt forte" id="selecionar" aria-pressed="false">Selecionar</button></header>
+<div class="casca">
+<nav aria-label="Filtros"><div id="n-geral"></div><h2>Coleções <button class="mini" id="nova" title="Criar coleção" aria-label="Criar coleção">＋</button></h2><div id="n-col"></div><h2 id="t-cat">Categorias</h2><div id="n-cat"></div></nav>
+<main><div class="topo"><h2 id="onde">Tudo</h2><button class="bt" id="renomear" hidden>Renomear</button><button class="bt" id="apagar" hidden>Apagar coleção</button>
+<select id="ordem" aria-label="Ordem"><option value="novo">Mais recentes</option><option value="velho">Mais antigos</option><option value="az">Título, de A a Z</option></select></div>
+<ul id="grade"></ul><div class="vazio" id="vazio" hidden></div></main>
+</div>
+<div id="lote" hidden><b id="quantos"></b><select id="l-col" aria-label="Coleção"></select><button class="bt forte" id="l-junta">Pôr na coleção</button><button class="bt" id="l-cat">Mudar categoria</button><button class="bt" id="l-fim">Concluir</button></div>
+<dialog id="ficha" aria-labelledby="f-h"><form method="dialog"><h2 id="f-h">Organizar</h2>
+<label class="c">Título<input type="text" id="f-titulo" maxlength="160" required></label>
+<label class="c">Categoria<input type="text" id="f-cat" maxlength="80" list="cats" placeholder="Ex.: moda, hotel, esporte" autocomplete="off"></label><datalist id="cats"></datalist>
+<fieldset><legend>Coleções</legend><div class="chips" id="f-cols"></div><input type="text" id="f-nova" maxlength="80" placeholder="Criar outra coleção" aria-label="Criar outra coleção"></fieldset>
+<label class="c">Nota<textarea id="f-nota" rows="3" maxlength="4000" placeholder="Por que guardar este vídeo?"></textarea></label>
+<p class="dica" id="f-pasta"></p>
+<div class="pe"><button type="button" class="bt esq" id="f-tira">Tirar da biblioteca</button><button type="button" class="bt" id="f-sai">Cancelar</button><button class="bt forte" id="f-ok">Salvar</button></div></form></dialog>
+<dialog id="pergunta" aria-labelledby="p-h"><form method="dialog"><h2 id="p-h"></h2><p class="dica" id="p-dica"></p><input type="text" id="p-txt" maxlength="80" aria-labelledby="p-h" autocomplete="off"><div class="pe"><button type="button" class="bt" id="p-sai">Cancelar</button><button class="bt forte" id="p-ok"></button></div></form></dialog>
+<div id="aviso" role="status" hidden><span></span><button hidden></button></div>
+<script>{
+const $=s=>document.querySelector(s);
+// tudo que vem dos dados entra por texto, nunca por HTML
+const el=(tag,props={},...filhos)=>{const e=document.createElement(tag);
+  for(const[k,v]of Object.entries(props)){if(k in e)e[k]=v;else e.setAttribute(k,v)}e.append(...filhos);return e};
+let D={itens:[],colecoes:[],categorias:[]},filtro={tipo:'tudo',nome:''},escolhendo=false,relogio;const marcados=new Set();
+const norma=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const avisa=(txt,bt,acao)=>{const a=$('#aviso'),b=a.querySelector('button');a.querySelector('span').textContent=txt;b.hidden=!bt;b.textContent=bt||'';
+  b.onclick=()=>{a.hidden=true;acao()};a.hidden=false;clearTimeout(relogio);relogio=setTimeout(()=>a.hidden=true,bt?8000:3500)};
+async function pede(rota,corpo){
+  let r,j;try{r=await fetch(rota,corpo?{method:'POST',headers:{'X-Debulhar':'1','Content-Type':'application/json'},body:JSON.stringify(corpo)}:{});j=await r.json()}
+  catch(e){throw Error('O painel foi desligado. Abra de novo com: debulhar painel')}
+  if(!r.ok)throw Error(j.erro||'Não deu certo');return j}
+const carrega=async()=>{D=await pede('/api/itens');desenha()};
+const salva=async(rota,corpo)=>{try{await pede(rota,corpo);await carrega();return true}catch(e){avisa(e.message);return false}};
+
+const pergunta=(titulo,{dica='',valor='',ok='Salvar',texto=true}={})=>new Promise(res=>{const d=$('#pergunta'),t=$('#p-txt');
+  $('#p-h').textContent=titulo;$('#p-dica').textContent=dica;$('#p-dica').hidden=!dica;$('#p-ok').textContent=ok;t.hidden=!texto;t.value=valor;
+  const fecha=v=>{d.close();res(v)};
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();fecha(texto?t.value.trim():true)};
+  $('#p-sai').onclick=()=>fecha(null);d.oncancel=()=>res(null);d.showModal();if(texto)t.select()});
+
+const tocar=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:i})=>{if(i&&!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{});else v.pause()}),{rootMargin:'80px'});
+const dura=s=>s>=60?Math.floor(s/60)+' min '+Math.round(s%60)+' s':Math.round(s)+' s';
+
+function busca(i,termos){ // todas as palavras no item; devolve onde apareceu
+  if(!termos.length)return{};
+  const geral=norma([i.titulo,i.panorama,i.categoria,i.nota,i.fonte,...i.colecoes].join(' '));
+  const cena=i.cenas.find(c=>{const t=norma(c.nome+' '+c.desc);return termos.every(x=>t.includes(x))});
+  if(cena)return{cena};
+  const todo=geral+' '+norma(i.cenas.map(c=>c.nome+' '+c.desc).join(' '));
+  return termos.every(x=>todo.includes(x))?{}:null}
+function trecho(cena,termos){ // pedaço da cena em volta da palavra achada
+  const txt=cena.nome+'. '+cena.desc,simples=[...txt].map(c=>norma(c)[0]||' ').join(''),letras=[...txt];
+  const p=Math.max(0,simples.indexOf(termos[0])),a=Math.max(0,p-40),f=p+termos[0].length;
+  return el('p',{className:'acha'},'Cena '+cena.n+': '+(a?'…':'')+letras.slice(a,p).join(''),el('mark',{},letras.slice(p,f).join('')),letras.slice(f,f+60).join('')+(f+60<letras.length?'…':''))}
+
+function cartao(i,achou,termos){
+  const tela=el('a',{className:'tela',href:'/catalogo/'+i.id,target:'_blank',rel:'noopener','aria-label':'Abrir '+i.titulo});
+  if(i.clipe){const v=el('video',{src:'/clipe/'+i.id,muted:true,loop:true,playsInline:true,preload:'none'});if(i.capa)v.poster='/capa/'+i.id;tela.append(v);tocar.observe(v)}
+  else if(i.capa)tela.append(el('img',{src:'/capa/'+i.id,alt:'',loading:'lazy'}));
+  const li=el('li',{className:'it'});
+  if(escolhendo){const c=el('input',{type:'checkbox',checked:marcados.has(i.id),'aria-label':'Selecionar '+i.titulo});
+    c.onchange=()=>{c.checked?marcados.add(i.id):marcados.delete(i.id);contaLote()};li.append(el('label',{className:'marca'},c));
+    tela.onclick=e=>{e.preventDefault();c.click()}}
+  li.append(tela,el('h3',{},el('a',{href:'/catalogo/'+i.id,target:'_blank',rel:'noopener',textContent:i.titulo})),
+    el('p',{textContent:[i.cenas.length+(i.cenas.length===1?' cena':' cenas'),dura(i.dur),i.criado.slice(0,10).split('-').reverse().join('/')].join(' · ')}));
+  const onde=[i.categoria,...i.colecoes].filter(Boolean);if(onde.length)li.append(el('p',{textContent:onde.join(', ')}));
+  if(achou.cena)li.append(trecho(achou.cena,termos));
+  const fav=el('button',{className:'fav',textContent:i.favorito?'★':'☆','aria-pressed':String(i.favorito),'aria-label':'Favorito: '+i.titulo});
+  fav.onclick=()=>salva('/api/item',{id:i.id,favorito:!i.favorito});
+  const org=el('button',{className:'bt',textContent:'Organizar'});org.onclick=()=>ficha(i);
+  const ac=el('div',{className:'acoes'},org,fav);
+  if(/^https:\/\//.test(i.fonte))ac.append(el('a',{href:i.fonte,target:'_blank',rel:'noopener noreferrer',textContent:'Original',style:'color:inherit;font-size:14px;padding:10px 6px'}));
+  li.append(ac);return li}
+
+const passa={tudo:()=>true,favoritos:i=>i.favorito,soltos:i=>!i.categoria&&!i.colecoes.length,colecao:i=>i.colecoes.includes(filtro.nome),categoria:i=>i.categoria===filtro.nome};
+function desenha(){
+  if(filtro.tipo==='colecao'&&!D.colecoes.includes(filtro.nome)||filtro.tipo==='categoria'&&!D.categorias.includes(filtro.nome))filtro={tipo:'tudo',nome:''};
+  const botao=(tipo,nome,rotulo,n)=>{const b=el('button',{className:'ir','aria-current':String(filtro.tipo===tipo&&filtro.nome===nome)},el('span',{textContent:rotulo}),el('span',{textContent:n}));
+    b.onclick=()=>{filtro={tipo,nome};desenha()};return el('div',{className:'linha'},b)};
+  const conta=f=>D.itens.filter(f).length;
+  $('#n-geral').replaceChildren(botao('tudo','','Tudo',D.itens.length),botao('favoritos','','Favoritos',conta(passa.favoritos)),botao('soltos','','Sem organizar',conta(passa.soltos)));
+  $('#n-col').replaceChildren(...[...D.colecoes].sort((a,b)=>a.localeCompare(b)).map(c=>botao('colecao',c,c,conta(i=>i.colecoes.includes(c)))));
+  $('#n-cat').replaceChildren(...D.categorias.map(c=>botao('categoria',c,c,conta(i=>i.categoria===c))));$('#t-cat').hidden=!D.categorias.length;
+  $('#onde').textContent=filtro.nome||{tudo:'Tudo',favoritos:'Favoritos',soltos:'Sem organizar'}[filtro.tipo];
+  $('#renomear').hidden=$('#apagar').hidden=filtro.tipo!=='colecao';
+  const termos=norma($('#busca').value).split(/\s+/).filter(Boolean),ordem=$('#ordem').value;
+  const lista=D.itens.filter(passa[filtro.tipo]).map(i=>[i,busca(i,termos)]).filter(x=>x[1]);
+  lista.sort(([a],[b])=>ordem==='az'?a.titulo.localeCompare(b.titulo):(ordem==='novo'?-1:1)*a.criado.localeCompare(b.criado));
+  tocar.disconnect();$('#grade').replaceChildren(...lista.map(([i,a])=>cartao(i,a,termos)));
+  const v=$('#vazio');v.hidden=lista.length>0;
+  if(!lista.length){const[t,...p]=!D.itens.length?['Nada debulhado ainda',el('p',{},'No Claude Code, peça ',el('code',{textContent:'/debulhar'}),' com o link de um vídeo. O catálogo aparece aqui sozinho.'),el('p',{},'Já tem catálogos antigos? Peça ao Claude para importar a pasta deles.')]
+    :termos.length?['Nenhum resultado',el('p',{textContent:'Tente outra palavra, ou procure em Tudo.'})]
+    :['Nada aqui ainda',el('p',{textContent:'Use Organizar num vídeo, ou Selecionar para juntar vários de uma vez.'})];v.replaceChildren(el('h3',{textContent:t}),...p)}
+  const l=$('#l-col'),antes=l.value;l.replaceChildren(...D.colecoes.map(c=>el('option',{value:c,textContent:c})),el('option',{value:'',textContent:'Criar coleção…'}));if(D.colecoes.includes(antes))l.value=antes;
+  for(const id of marcados)if(!D.itens.some(i=>i.id===id))marcados.delete(id);contaLote()}
+const contaLote=()=>{$('#lote').hidden=!escolhendo;const n=marcados.size;$('#quantos').textContent=n?n+(n>1?' selecionados':' selecionado'):'Toque nos vídeos';$('#l-junta').disabled=$('#l-cat').disabled=!n};
+
+function ficha(i){const d=$('#ficha');$('#f-titulo').value=i.titulo;$('#f-cat').value=i.categoria;$('#f-nota').value=i.nota;$('#f-nova').value='';$('#f-pasta').textContent='Pasta: '+i.pasta;
+  $('#cats').replaceChildren(...D.categorias.map(c=>el('option',{value:c})));
+  $('#f-cols').replaceChildren(...D.colecoes.map(c=>el('label',{},el('input',{type:'checkbox',value:c,checked:i.colecoes.includes(c)}),c)));
+  $('#f-sai').onclick=()=>d.close();
+  $('#f-tira').onclick=async()=>{d.close();if(await salva('/api/item',{id:i.id,fora:true}))avisa('Saiu da biblioteca. Os arquivos continuam na pasta.','Desfazer',()=>salva('/api/item',{id:i.id,fora:false}))};
+  d.querySelector('form').onsubmit=async e=>{e.preventDefault();
+    const colecoes=[...d.querySelectorAll('#f-cols input:checked')].map(x=>x.value);if($('#f-nova').value.trim())colecoes.push($('#f-nova').value);
+    if(await salva('/api/item',{id:i.id,titulo:$('#f-titulo').value,categoria:$('#f-cat').value,nota:$('#f-nota').value,colecoes})){d.close();avisa('Salvo')}};
+  d.showModal()}
+
+$('#busca').oninput=desenha;$('#ordem').onchange=desenha;
+$('#nova').onclick=async()=>{const n=await pergunta('Nova coleção',{ok:'Criar'});if(n&&await salva('/api/colecao',{acao:'criar',nome:n}))avisa('Coleção criada')};
+$('#renomear').onclick=async()=>{const de=filtro.nome,n=await pergunta('Renomear coleção',{valor:de});
+  if(n&&n!==de){const antes=filtro;try{await pede('/api/colecao',{acao:'renomear',nome:de,novo:n});const nova=await pede('/api/itens');filtro={tipo:'colecao',nome:nova.colecoes.find(c=>norma(c)===norma(n))||n};D=nova;desenha()}catch(e){filtro=antes;avisa(e.message)}}};
+$('#apagar').onclick=async()=>{const c=filtro.nome;if(await pergunta('Apagar "'+c+'"?',{dica:'Os vídeos continuam na biblioteca; só a coleção some.',ok:'Apagar coleção',texto:false}))salva('/api/colecao',{acao:'apagar',nome:c})};
+const modo=v=>{escolhendo=v;marcados.clear();$('#selecionar').setAttribute('aria-pressed',String(v));$('#selecionar').textContent=v?'Concluir':'Selecionar';desenha()};
+$('#selecionar').onclick=()=>modo(!escolhendo);$('#l-fim').onclick=()=>modo(false);
+$('#l-junta').onclick=async()=>{const c=$('#l-col').value||await pergunta('Nova coleção',{ok:'Criar e pôr'});if(c&&await salva('/api/lote',{ids:[...marcados],colecao:c})){avisa('Na coleção '+c);modo(false)}};
+$('#l-cat').onclick=async()=>{const c=await pergunta('Categoria dos selecionados',{dica:'Em branco, tira a categoria.'});if(c!==null&&await salva('/api/lote',{ids:[...marcados],categoria:c})){avisa('Categoria mudada');modo(false)}};
+// catálogo novo aparece ao voltar para a aba
+addEventListener('focus',()=>{if(!document.querySelector('dialog[open]'))carrega().catch(()=>{})});
+carrega().catch(e=>{$('#vazio').hidden=false;$('#vazio').textContent=e.message});
+}</script>
+</body></html>

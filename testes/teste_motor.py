@@ -2,9 +2,13 @@
 de menções no catálogo.
   python3 testes/teste_motor.py [pasta da skill]   (padrão: ../skill)
 """
+import http.client
+import json
 import os
+import shutil
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -14,6 +18,7 @@ sys.path.insert(0, os.path.abspath(SKILL))
 import motor  # noqa: E402
 import mesclar_cenas as mc  # noqa: E402
 import montar_catalogo as cat  # noqa: E402
+import biblioteca as bib  # noqa: E402
 
 
 class Motor(unittest.TestCase):
@@ -98,6 +103,120 @@ class Catalogo(unittest.TestCase):
         self.assertIn('<span class="n-takes">29</span> cenas', h)
         self.assertIn('<span class="n-secoes">29</span> seções', h)
         self.assertIn("3 planos", h)
+
+
+class Biblioteca(unittest.TestCase):
+    def setUp(self):
+        self.t = Path(tempfile.mkdtemp())
+        self.antes = os.environ.get("DEBULHAR_BIBLIOTECA")
+        os.environ["DEBULHAR_BIBLIOTECA"] = str(self.t / "bib")     # nunca a da pessoa
+
+    def tearDown(self):
+        if self.antes is None:
+            del os.environ["DEBULHAR_BIBLIOTECA"]
+        else:
+            os.environ["DEBULHAR_BIBLIOTECA"] = self.antes
+        shutil.rmtree(self.t, ignore_errors=True)
+
+    def reel(self, nome="reel", titulo="Filme & Cia"):
+        d = self.t / nome / "_DECUPA"
+        (d / "frames").mkdir(parents=True, exist_ok=True)
+        (d / "clipes").mkdir(exist_ok=True)
+        (d / "frames" / "a.jpg").write_bytes(b"jpg")
+        (d / "clipes" / "a.mp4").write_bytes(b"0123456789")
+        (d / "clipes" / "clipes.json").write_text('{"1": "a.mp4"}', encoding="utf-8")
+        (d / "descricoes.json").write_text(json.dumps([{"n": 1, "t": 1, "img": "a.jpg", "desc": "Ação"}]),
+                                           encoding="utf-8")
+        (d / "secoes.json").write_text(json.dumps([{"de": 1, "ate": 1, "nome": "CENA 1 · 0.00–2.50s · Abre"}]),
+                                       encoding="utf-8")
+        pag = d.parent / "X_catalogo.html"
+        pag.write_text(f"<title>{titulo.replace('&', '&amp;')}</title>"
+                       '<div class="meta">Fonte: instagram.com/reel/abc/ · 2 s</div>', encoding="utf-8")
+        return pag, d
+
+    def test_registra_e_refaz_sem_perder_a_organizacao(self):
+        pag, d = self.reel()
+        it = bib.registrar(pag, d, "Hotel")
+        self.assertEqual((it["titulo"], it["fonte"], it["dur"], it["cenas"][0]["nome"]),
+                         ("Filme & Cia", "https://instagram.com/reel/abc/", 2.5, "Abre"))
+        self.assertTrue(it["capa"] and it["clipe"])
+        with bib.editar() as b:
+            bib.aplica(b, b["itens"][0], {"titulo": "Meu nome", "colecoes": ["Luz", "luz"], "favorito": True,
+                                          "nota": "ver de novo", "id": "x"})
+        self.reel(titulo="Outro título")
+        it = bib.registrar(pag, d, "Moda")
+        self.assertEqual((it["titulo"], it["categoria"], it["colecoes"], it["favorito"], it["nota"]),
+                         ("Meu nome", "Hotel", ["Luz"], True, "ver de novo"))
+        self.assertEqual(len(bib.ler()["itens"]), 1)
+
+    def test_colecoes(self):
+        pag, d = self.reel()
+        bib.registrar(pag, d)
+        with bib.editar() as b:
+            bib.aplica(b, b["itens"][0], {"colecoes": ["A", "B"]})
+            bib.mexe_colecao(b, "renomear", "A", "b")           # nome que já existe: junta
+            self.assertEqual((b["colecoes"], b["itens"][0]["colecoes"]), (["B"], ["B"]))
+            bib.mexe_colecao(b, "apagar", "B")
+            self.assertEqual((b["colecoes"], b["itens"][0]["colecoes"]), ([], []))
+        self.assertEqual(len(bib.ler()["itens"]), 1)
+
+    def test_arquivo_estragado_nao_e_sobrescrito(self):
+        pag, d = self.reel()
+        bib.registrar(pag, d)
+        arq = bib.base() / "biblioteca.json"
+        arq.write_text("{quebrado", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            bib.registrar(pag, d)
+        self.assertEqual(arq.read_text(encoding="utf-8"), "{quebrado")
+        self.assertFalse((bib.base() / ".trava").exists())
+
+    def test_escrita_simultanea(self):
+        reels = [self.reel(f"r{i}") for i in range(12)]
+        fios = [threading.Thread(target=bib.registrar, args=r) for r in reels]
+        [f.start() for f in fios]
+        [f.join() for f in fios]
+        self.assertEqual(len(bib.ler()["itens"]), 12)
+
+    def test_importar(self):
+        self.reel("a")
+        self.reel("sub/b")
+        (self.t / "c" / "_DECUPA").mkdir(parents=True)
+        (self.t / "c" / "_DECUPA" / "descricoes.json").write_text("[]", encoding="utf-8")
+        feitos, pulados = bib.importar(self.t)
+        self.assertEqual((len(feitos), len(pulados)), (2, 1))
+
+    def test_servidor(self):
+        pag, d = self.reel()
+        ident = bib.registrar(pag, d)["id"]
+        s = bib.Servidor(("127.0.0.1", 0), bib.Pedido)
+        fio = threading.Thread(target=s.serve_forever)
+        fio.start()
+
+        def pede(metodo, rota, corpo=None, **cab):
+            c = http.client.HTTPConnection("127.0.0.1", s.server_port, timeout=5)
+            c.request(metodo, rota, corpo, {k.replace("_", "-"): v for k, v in cab.items()})
+            r = c.getresponse()
+            saida = r.status, r.read()
+            c.close()
+            return saida
+        try:
+            self.assertEqual(pede("GET", "/")[0], 200)
+            self.assertEqual(pede("GET", "/api/itens", Host="site-de-fora.com")[0], 403)
+            self.assertEqual(pede("GET", f"/clipe/{ident}", Range="bytes=2-4"), (206, b"234"))
+            self.assertEqual(pede("GET", "/catalogo/../../x")[0], 404)
+            mud = json.dumps({"id": ident, "categoria": "Hotel"})
+            self.assertEqual(pede("POST", "/api/item", mud)[0], 403)
+            self.assertEqual(bib.ler()["itens"][0]["categoria"], "")
+            self.assertEqual(pede("POST", "/api/item", mud, X_Debulhar="1")[0], 200)
+            self.assertEqual(bib.ler()["itens"][0]["categoria"], "Hotel")
+            self.assertEqual(pede("POST", "/api/item", '{"id": "000000000000"}', X_Debulhar="1")[0], 404)
+            self.assertEqual(pede("POST", "/api/sair", "{}", X_Debulhar="1")[0], 200)
+            fio.join(5)
+            self.assertFalse(fio.is_alive())
+        finally:
+            if fio.is_alive():
+                s.shutdown()
+            s.server_close()
 
 
 if __name__ == "__main__":

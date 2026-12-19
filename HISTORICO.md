@@ -54,3 +54,11 @@
 - SKILL.md: regra "Loop em todo HTML". Versão curta, de celular e artefato também levam os
   clipes mudos em loop, não só o catálogo.
 - Testes: catálogo sem `--clipes`, pasta de clipes ausente e `--sem-clipes`.
+
+## v1.9 · 19/12/2026 · biblioteca
+
+- Todo catálogo montado entra sozinho na biblioteca (`~/.debulhar`): cópia do HTML, capa e clipe. A pasta fica fora da skill, então a atualização não encosta nela. Refazer o catálogo atualiza o item e mantém título editado, categoria, coleções, favorito e nota.
+- `debulhar painel`: página local com todos os vídeos debulhados, clipe em loop, busca até no texto das cenas, categorias, coleções, favoritos, notas e seleção de vários. Tirar da biblioteca não apaga arquivo.
+- `debulhar biblioteca listar | organizar | importar | registrar`. `importar` traz os catálogos feitos antes desta versão.
+- `debulhar catalogo` ganha `--categoria`, `--capa` e `--fora-da-biblioteca`. Se a biblioteca falhar, o catálogo sai do mesmo jeito, com um aviso.
+- O painel só atende o próprio computador (127.0.0.1, portas 4848 a 4867) e recusa pedido vindo de outro site.

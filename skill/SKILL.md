@@ -1,6 +1,6 @@
 ---
 name: debulhar
-description: Use quando o usuário digitar /debulhar ou pedir para "debulhar", "destrinchar" ou "decupar cena a cena" um vídeo curto (reel ou post de Instagram, TikTok, Shorts, por URL, ou um arquivo local) e quiser o pacote completo até o catálogo visual (cenas, frames, clipe em loop por cena, trilha, descrições). Não usar para só baixar um vídeo nem para bruto longo (mais de uns 5 minutos).
+description: Use quando o usuário digitar /debulhar ou pedir para "debulhar", "destrinchar" ou "decupar cena a cena" um vídeo curto (reel ou post de Instagram, TikTok, Shorts, por URL, ou um arquivo local) e quiser o pacote completo até o catálogo visual (cenas, frames, clipe em loop por cena, trilha, descrições). Não usar para só baixar um vídeo nem para bruto longo (mais de uns 5 minutos). Também quando a pessoa pedir para abrir, procurar ou organizar a biblioteca (o painel, as coleções) de vídeos que já debulhou.
 ---
 
 # Debulhar: vídeo curto → catálogo cena a cena
@@ -116,8 +116,9 @@ Se o `checar` mostrar algo como FALTA, peça ao usuário para rodar o instalador
      --clipes _DECUPA/clipes --mesclar --thumb-px 320 \
      --titulo "Título · autor" --eyebrow "Decupagem cena a cena" \
      --meta "Fonte: URL sem https · 34,4 s · 25 fps · 1440×1080 · N cenas · clipe em loop por cena" \
-     --panorama "$(cat _DECUPA/panorama.txt)" --saida "DESTINO/<NOME>_catalogo.html"
+     --panorama "$(cat _DECUPA/panorama.txt)" --categoria "CATEGORIA" --saida "DESTINO/<NOME>_catalogo.html"
    ```
+   `--categoria`: ver "Biblioteca" abaixo.
    Confira que a linha `OK ...` diz N takes e N clipes, com N = número de cenas.
    O catálogo traz:
    - a barra "Mesclar cenas": ligada, cada cena ganha uma caixinha "juntar", e um clique em
@@ -129,7 +130,33 @@ Se o `checar` mostrar algo como FALTA, peça ao usuário para rodar o instalador
 
 8. **Entrega**: escreva `HISTORICO_<NOME>.md` ao lado do HTML (versão, data, parâmetros
    técnicos, o que mudou em cada versão), cite os caminhos absolutos dos arquivos e abra o
-   catálogo (`open` no Mac, `start ""` no Windows).
+   catálogo (`open` no Mac, `start ""` no Windows). Diga também que ele já está na
+   biblioteca, em qual categoria, e que é só pedir "abre minha biblioteca".
+
+## Biblioteca
+
+Todo catálogo montado entra sozinho na biblioteca da pessoa (`~/.debulhar`, só neste
+computador): um painel com tudo que ela já debulhou, com busca (inclusive no texto das cenas),
+categoria, coleções, favoritos e notas.
+
+```bash
+~/.claude/skills/debulhar/debulhar painel                     # abre no navegador
+~/.claude/skills/debulhar/debulhar painel --parar
+~/.claude/skills/debulhar/debulhar biblioteca listar          # itens, categorias e coleções
+~/.claude/skills/debulhar/debulhar biblioteca organizar --id ID --categoria "Hotel" --colecao "Luz"
+~/.claude/skills/debulhar/debulhar biblioteca importar "PASTA"  # catálogos feitos antes da biblioteca
+```
+- **Categoria:** 1 por item, curta, o assunto do vídeo (Hotel, Moda, Comida). Antes do
+  passo 7, veja as que já existem com `biblioteca listar` e reaproveite; crie outra só se
+  nenhuma servir. Refazer o catálogo não troca a categoria que a pessoa escolheu.
+- **Coleções:** são da pessoa. Só mexa quando ela pedir ("põe na coleção X").
+- Se a linha `na biblioteca: ...` não sair depois do `OK`, o catálogo está pronto, mas não foi
+  guardado: leia o AVISO e resolva.
+- Se a biblioteca estiver vazia e a pessoa já tiver debulhado antes, ofereça `importar` e
+  pergunte em que pasta estão.
+- O painel abre só neste computador. No celular, mande o HTML do catálogo.
+- Não edite `~/.debulhar/biblioteca.json` à mão. A versão anterior fica em
+  `biblioteca.json.anterior`.
 
 ## Loop em todo HTML
 

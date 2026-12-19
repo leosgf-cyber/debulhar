@@ -9,6 +9,8 @@
 #   debulhar curar    --sidecar ...      1 frame por cena          (curar_frames.py)
 #   debulhar mesclar  --decupa ...       junta cenas nos dados     (mesclar_cenas.py)
 #   debulhar catalogo --descricoes ...   monta o HTML              (montar_catalogo.py)
+#   debulhar painel                      abre a biblioteca no navegador (biblioteca.py)
+#   debulhar biblioteca listar|importar|organizar|registrar
 set -euo pipefail
 S="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PYTHONUTF8=1 PYTHONIOENCODING=utf-8      # Windows: acento e ⚡ sem quebrar
@@ -34,6 +36,8 @@ case "$etapa" in
   curar)    exec "$PY" "$S/curar_frames.py" "$@" ;;
   mesclar)  exec "$PY" "$S/mesclar_cenas.py" "$@" ;;
   catalogo) exec "$PY" "$S/montar_catalogo.py" "$@" ;;
+  painel)   exec "$PY" "$S/biblioteca.py" painel "$@" ;;
+  biblioteca) exec "$PY" "$S/biblioteca.py" "$@" ;;
   trilha)
     [ $# -ge 1 ] || { echo "uso: debulhar trilha VIDEO [argumentos extras do whisper, ex.: -mc 0]" >&2; exit 2; }
     video="$1"; shift
@@ -84,6 +88,6 @@ case "$etapa" in
     [ $falta -eq 0 ] && echo "tudo pronto" || { echo "rode o instalar.sh do repositório"; exit 1; }
     ;;
   *)
-    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
     exit 2 ;;
 esac

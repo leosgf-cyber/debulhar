@@ -11,7 +11,8 @@ PY="$SK/.venv/bin/python"
 [ -x "$PY" ] || PY="$SK/.venv/Scripts/python.exe"
 [ -x "$PY" ] || PY="$(command -v python3 || command -v python)"
 T="$(mktemp -d)"
-trap 'rm -rf "$T"' EXIT
+export DEBULHAR_BIBLIOTECA="$T/biblioteca"   # o teste nunca mexe na biblioteca da pessoa
+trap '"$DB" painel --parar >/dev/null 2>&1 || true; rm -rf "$T"' EXIT
 falha() { echo "FALHOU: $*" >&2; exit 1; }
 campo() { "$PY" -c "import json,sys; d=json.load(sys.stdin); print(eval(sys.argv[1]))" "$1"; }
 
@@ -98,6 +99,18 @@ catalogo 3
 [ "$(conta 'class="seq"')" = "3" ] || falha "catálogo depois da mescla sem 3 takes"
 [ "$(conta 'class="semimg"')" = "0" ] || falha "take sem imagem depois da mescla"
 if grep -qi "mesclad" "$T/catalogo.html"; then falha "catálogo cita a mescla"; fi
+
+echo "-- biblioteca e painel"
+out="$("$DB" biblioteca listar)"
+[ "$(printf '%s' "$out" | campo 'len(d["itens"])')" = "1" ] || falha "refazer o catálogo duplicou ou não guardou o item"
+id="$(printf '%s' "$out" | campo 'd["itens"][0]["id"]')"
+"$DB" biblioteca organizar --id "$id" --categoria "Teste" --colecao "Luz" >/dev/null
+url="$("$DB" painel --sem-abrir | tr -d '\r')"
+[ "$("$DB" painel --sem-abrir | tr -d '\r')" = "$url" ] || falha "abriu um segundo painel"
+curl -fsS --noproxy '*' "${url}api/itens" | grep -q '"Luz"' || falha "painel não mostra a coleção"
+curl -fsS --noproxy '*' "${url}catalogo/$id" | grep -q '<video class="clip"' || falha "painel não abre o catálogo"
+"$DB" painel --parar >/dev/null
+if curl -fsS --noproxy '*' -m 3 "$url" >/dev/null 2>&1; then falha "painel não parou"; fi
 
 if [ -f "${DEBULHAR_MODELO:-$SK/modelos/ggml-large-v3-turbo.bin}" ]; then
   echo "-- trilha"

@@ -328,6 +328,9 @@ def main() -> int:
                          '(padrão: a pasta clipes ao lado de --frames)')
     ap.add_argument("--sem-clipes", action="store_true",
                     help="só miniaturas paradas (use apenas se a pessoa pedir)")
+    ap.add_argument("--categoria", default="", help="categoria na biblioteca (não troca a que já existir)")
+    ap.add_argument("--capa", type=int, default=0, help="cena que vira capa na biblioteca (padrão: a 1ª)")
+    ap.add_argument("--fora-da-biblioteca", action="store_true", help="não guarda na biblioteca")
     ap.add_argument("--mesclar", action="store_true",
                     help="barra para mesclar takes no próprio HTML: renumera tudo, sem deixar "
                          "registro; desfaz; guarda no navegador; Salvar HTML baixa a versão limpa")
@@ -444,6 +447,13 @@ body{{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 {tema['serif']
     if pasta_clipes:
         aviso += f", {n_clipes} clipes"
     print(f"OK {saida}: {len(entradas)} takes, {len(secoes)} seções{aviso}")
+    if not a.fora_da_biblioteca:
+        try:                                 # o catálogo já está pronto: falha aqui só avisa
+            import biblioteca
+            it = biblioteca.registrar(saida, Path(a.descricoes).resolve().parent, a.categoria, a.capa)
+            print(f"na biblioteca: {it['id']} (abra com `debulhar painel`)")
+        except (Exception, SystemExit) as e:
+            print(f"AVISO: não entrou na biblioteca: {e}", file=sys.stderr)
     return 0
 
 

@@ -81,6 +81,25 @@ HISTORICO_<NOME>.md      versões e parâmetros
 _DECUPA/                 frames, clipes, planos, trilha e os textos do catálogo
 ```
 
+## Biblioteca
+
+Cada vídeo debulhado entra sozinho na sua biblioteca. Para voltar neles, peça ao Claude
+"abre minha biblioteca" ou rode:
+
+```bash
+~/.claude/skills/debulhar/debulhar painel
+```
+
+Abre no navegador uma página com todos os catálogos, o clipe de capa em loop, e nela você:
+
+- busca por título, autor ou pelo que acontece numa cena ("bolinho", "reflexo na janela");
+- põe uma **categoria** em cada vídeo e monta **coleções** (um vídeo pode estar em várias),
+  um por um ou marcando vários de uma vez;
+- marca favoritos, escreve notas e muda o título.
+
+Tirar um vídeo da biblioteca não apaga nenhum arquivo. Para trazer o que você debulhou antes
+desta versão, peça "importa meus catálogos da pasta X".
+
 ## Como ler o catálogo
 
 - Cada cena tem um título `CENA N · início–fim s · título` e uma nota com a duração,
@@ -109,6 +128,8 @@ O comando `~/.claude/skills/debulhar/debulhar checar` mostra o que está instala
 - Download, corte, clipes e transcrição rodam no seu Mac.
 - Os frames, as folhas de pontas e a transcrição são lidos pelo Claude na conversa, como
   qualquer arquivo que você mostra ao Claude Code.
+- A biblioteca fica em `~/.debulhar`, no seu computador, e o painel só abre nele: nada vai
+  para a internet.
 - O catálogo contém frames e trechos do vídeo: use com vídeos que você tem direito de
   analisar e tome cuidado ao compartilhar material de terceiros.
 
@@ -118,6 +139,9 @@ O comando `~/.claude/skills/debulhar/debulhar checar` mostra o que está instala
 rm -rf ~/.claude/skills/debulhar
 ```
 No Windows: apague a pasta `.claude\skills\debulhar` dentro da sua pasta de usuário.
+
+A biblioteca continua em `~/.debulhar`. Apague essa pasta também só se não quiser mais os
+catálogos guardados nela.
 
 ## Licença
 
