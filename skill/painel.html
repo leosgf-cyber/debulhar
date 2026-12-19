@@ -48,6 +48,7 @@ dialog input[type=text],textarea{width:100%;min-height:44px;padding:10px 12px;bo
 @media(max-width:820px){header{grid-template-columns:minmax(0,1fr) auto}#busca{grid-column:1/-1;order:3;max-width:none}.casca{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:14px}
 nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav>div{display:flex;gap:6px;flex:none}nav h2{margin:0;flex:none;gap:4px}nav .linha{flex:none}nav .ir{border:1px solid var(--linha);min-height:44px;white-space:nowrap}
 #grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.acoes{flex-wrap:wrap}}
+#ligar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;background:#ffc928;color:#111;font-weight:600;border:0;border-radius:999px;padding:14px 20px;white-space:nowrap;box-shadow:0 2px 12px #0006}#ligar[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -68,6 +69,7 @@ nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none
 <div class="pe"><button type="button" class="bt esq" id="f-tira">Tirar da biblioteca</button><button type="button" class="bt" id="f-sai">Cancelar</button><button class="bt forte" id="f-ok">Salvar</button></div></form></dialog>
 <dialog id="pergunta" aria-labelledby="p-h"><form method="dialog"><h2 id="p-h"></h2><p class="dica" id="p-dica"></p><input type="text" id="p-txt" maxlength="80" aria-labelledby="p-h" autocomplete="off"><div class="pe"><button type="button" class="bt" id="p-sai">Cancelar</button><button class="bt forte" id="p-ok"></button></div></form></dialog>
 <div id="aviso" role="status" hidden><span></span><button hidden></button></div>
+<button id="ligar" type="button" hidden>Toque para ligar os clipes</button>
 <script>{
 const $=s=>document.querySelector(s);
 // tudo que vem dos dados entra por texto, nunca por HTML
@@ -91,7 +93,10 @@ const pergunta=(titulo,{dica='',valor='',ok='Salvar',texto=true}={})=>new Promis
   d.querySelector('form').onsubmit=e=>{e.preventDefault();fecha(texto?t.value.trim():true)};
   $('#p-sai').onclick=()=>fecha(null);d.oncancel=()=>res(null);d.showModal();if(texto)t.select()});
 
-const tocar=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:i})=>{if(i&&!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{});else v.pause()}),{rootMargin:'80px'});
+// pouca energia (iPhone e Mac): o Safari só toca depois de um toque, e a licença vale por vídeo
+const naTela=new Set(),parado=matchMedia('(prefers-reduced-motion:reduce)');
+const tocar=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:i})=>{if(i&&!parado.matches){naTela.add(v);v.play().catch(e=>{if(e.name==='NotAllowedError')$('#ligar').hidden=false})}else{naTela.delete(v);v.pause()}}),{rootMargin:'80px'});
+document.addEventListener('click',()=>{if($('#ligar').hidden)return;$('#ligar').hidden=true;document.querySelectorAll('main video').forEach(v=>{v.play().catch(()=>{});if(!naTela.has(v))v.pause()})},true);
 const dura=s=>s>=60?Math.floor(s/60)+' min '+Math.round(s%60)+' s':Math.round(s)+' s';
 
 function busca(i,termos){ // todas as palavras no item; devolve onde apareceu

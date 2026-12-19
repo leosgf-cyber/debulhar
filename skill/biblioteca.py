@@ -22,6 +22,7 @@ import json
 import os
 import re
 import shutil
+import socketserver
 import subprocess
 import sys
 import threading
@@ -401,6 +402,11 @@ class Pedido(BaseHTTPRequestHandler):
 class Servidor(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = os.name != "nt"      # no Windows isso deixaria dois na mesma porta
+
+    def server_bind(self):
+        """Sem o getfqdn do HTTPServer: a consulta de nome na rede trava o painel por vários segundos."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
 
 DIRETO = urllib.request.build_opener(urllib.request.ProxyHandler({}))      # ignora proxy do sistema

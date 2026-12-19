@@ -105,7 +105,7 @@ out="$("$DB" biblioteca listar)"
 [ "$(printf '%s' "$out" | campo 'len(d["itens"])')" = "1" ] || falha "refazer o catálogo duplicou ou não guardou o item"
 id="$(printf '%s' "$out" | campo 'd["itens"][0]["id"]')"
 "$DB" biblioteca organizar --id "$id" --categoria "Teste" --colecao "Luz" >/dev/null
-url="$("$DB" painel --sem-abrir | tr -d '\r')"
+url="$("$DB" painel --sem-abrir | tr -d '\r')" || { cat "$DEBULHAR_BIBLIOTECA/painel.log"; falha "painel não abriu"; }
 [ "$("$DB" painel --sem-abrir | tr -d '\r')" = "$url" ] || falha "abriu um segundo painel"
 curl -fsS --noproxy '*' "${url}api/itens" | grep -q '"Luz"' || falha "painel não mostra a coleção"
 curl -fsS --noproxy '*' "${url}catalogo/$id" | grep -q '<video class="clip"' || falha "painel não abre o catálogo"

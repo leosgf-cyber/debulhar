@@ -11,6 +11,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SKILL = sys.argv.pop(1) if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "skill")
 sys.path.insert(0, os.path.abspath(SKILL))
@@ -208,7 +209,8 @@ class Biblioteca(unittest.TestCase):
     def test_servidor(self):
         pag, d = self.reel()
         ident = bib.registrar(pag, d)["id"]
-        s = bib.Servidor(("127.0.0.1", 0), bib.Pedido)
+        with mock.patch("socket.getfqdn", side_effect=AssertionError("consulta de nome na rede")):
+            s = bib.Servidor(("127.0.0.1", 0), bib.Pedido)
         fio = threading.Thread(target=s.serve_forever)
         fio.start()
 

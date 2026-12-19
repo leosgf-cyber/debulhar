@@ -119,13 +119,23 @@ def mp4_b64(path: Path) -> str:
 # Clipe vira Blob só quando chega perto da tela; sai da tela, pausa. ligaClipes() é global
 # porque a mescla recria o corpo da página e precisa religar os vídeos novos.
 JS_CLIPES = """<script>(()=>{
-const liga=v=>{if(!v.src){const b=atob(v.dataset.mp4),u=new Uint8Array(b.length);
+const vis=new Set();let aviso=null;
+const prepara=v=>{if(!v.src){const b=atob(v.dataset.mp4),u=new Uint8Array(b.length);
 for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
-v.src=URL.createObjectURL(new Blob([u],{type:'video/mp4'}));}v.muted=true;v.play().catch(()=>{});};
+v.src=URL.createObjectURL(new Blob([u],{type:'video/mp4'}));}v.muted=true;};
+const liga=v=>{prepara(v);v.play().catch(e=>{if(e.name==='NotAllowedError')pede();});};
+/* pouca energia (iPhone e Mac): o Safari so toca depois de um toque, e a licenca vale por video */
+const pede=()=>{if(aviso)return;aviso=document.createElement('div');aviso.textContent='Toque para ligar os clipes';
+aviso.setAttribute('role','status');
+aviso.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;background:#111;color:#fff;font:600 15px/1.2 system-ui,sans-serif;padding:14px 20px;border-radius:999px;box-shadow:0 2px 12px #0006;white-space:nowrap;cursor:pointer';
+document.body.appendChild(aviso);};
+document.addEventListener('click',e=>{if(!aviso)return;aviso.remove();aviso=null;
+document.querySelectorAll('video.clip').forEach(v=>{if(v===e.target)return;prepara(v);v.play().catch(()=>{});if(!vis.has(v))v.pause();});},true);
 const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;
-if(e.isIntersecting)liga(v);else if(v.src)v.pause();}),{rootMargin:'150px'}):null;
+if(e.isIntersecting){vis.add(v);liga(v);}else{vis.delete(v);if(v.src)v.pause();}}),{rootMargin:'150px'}):null;
 window.ligaClipes=()=>document.querySelectorAll('video.clip:not([data-ok])').forEach(v=>{
-v.dataset.ok='1';v.addEventListener('click',()=>v.paused?v.play():v.pause());io?io.observe(v):liga(v);});
+v.dataset.ok='1';v.addEventListener('click',()=>v.paused?v.play():v.pause());
+if(io)io.observe(v);else{vis.add(v);liga(v);}});
 window.ligaClipes();})();</script>"""
 
 RX_REF = re.compile(r"\b([Cc]enas?) (\d+)((?:(?:, | e | a | ou )\d+)*)")

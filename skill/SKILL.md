@@ -177,6 +177,8 @@ pessoa pedir.
   de verdade (passa de 20 MB). Clipe dentro de bloco fechado começa quando o bloco abre.
 - **Confira antes de entregar:** o número de `<video` com `data-mp4` é igual ao de cenas
   mostradas, e os clipes tocam no navegador.
+- Com pouca energia ligada (iPhone ou Mac), o Safari não toca vídeo sozinho: a página mostra
+  "Toque para ligar os clipes" e um toque liga todos.
 - Prévia de arquivo que não roda script (a do WhatsApp, por exemplo) mostra só a capa: avise
   para abrir no Safari ou no Chrome.
 

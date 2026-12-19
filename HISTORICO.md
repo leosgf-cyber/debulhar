@@ -62,3 +62,4 @@
 - `debulhar biblioteca listar | organizar | importar | registrar`. `importar` traz os catálogos feitos antes desta versão.
 - `debulhar catalogo` ganha `--categoria`, `--capa` e `--fora-da-biblioteca`. Se a biblioteca falhar, o catálogo sai do mesmo jeito, com um aviso.
 - O painel só atende o próprio computador (127.0.0.1, portas 4848 a 4867) e recusa pedido vindo de outro site.
+- Com pouca energia ligada, o Safari (iPhone e Mac) não toca vídeo sozinho: catálogo e painel mostram "Toque para ligar os clipes", e um toque liga todos.
