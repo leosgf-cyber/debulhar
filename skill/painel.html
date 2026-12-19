@@ -144,7 +144,7 @@ function desenha(){
   const termos=norma($('#busca').value).split(/\s+/).filter(Boolean),ordem=$('#ordem').value;
   const lista=D.itens.filter(passa[filtro.tipo]).map(i=>[i,busca(i,termos)]).filter(x=>x[1]);
   lista.sort(([a],[b])=>ordem==='az'?a.titulo.localeCompare(b.titulo):(ordem==='novo'?-1:1)*a.criado.localeCompare(b.criado));
-  tocar.disconnect();$('#grade').replaceChildren(...lista.map(([i,a])=>cartao(i,a,termos)));
+  tocar.disconnect();naTela.clear();$('#grade').replaceChildren(...lista.map(([i,a])=>cartao(i,a,termos)));
   const v=$('#vazio');v.hidden=lista.length>0;
   if(!lista.length){const[t,...p]=!D.itens.length?['Nada debulhado ainda',el('p',{},'No Claude Code, peça ',el('code',{textContent:'/debulhar'}),' com o link de um vídeo. O catálogo aparece aqui sozinho.'),el('p',{},'Já tem catálogos antigos? Peça ao Claude para importar a pasta deles.')]
     :termos.length?['Nenhum resultado',el('p',{textContent:'Tente outra palavra, ou procure em Tudo.'})]
