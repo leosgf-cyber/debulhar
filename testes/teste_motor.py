@@ -4,7 +4,9 @@ de menções no catálogo.
 """
 import os
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 SKILL = sys.argv.pop(1) if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "skill")
 sys.path.insert(0, os.path.abspath(SKILL))
@@ -73,6 +75,19 @@ class Catalogo(unittest.TestCase):
         self.assertEqual(cat.texto_sobre("#ffd400", "#ffffff"), "#111111")
         self.assertEqual(cat.texto_sobre("#ffffff", "#1d2433"), "#1d2433")
         self.assertEqual(cat.texto_sobre("#000", "#ffd400"), "#ffd400")
+
+    def test_acha_clipes(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "frames").mkdir()
+            ent = [{"n": 1}, {"n": 2}]
+            self.assertEqual(cat.acha_clipes(d / "frames", None, ent), (None, {}, [1, 2]))
+            (d / "clipes").mkdir()
+            (d / "clipes/clipes.json").write_text('{"1": "a.mp4", "2": "b.mp4"}')
+            (d / "clipes/a.mp4").write_bytes(b"x")
+            self.assertEqual(cat.acha_clipes(d / "frames", None, ent)[2], [2])   # b.mp4 não existe
+            (d / "clipes/b.mp4").write_bytes(b"x")
+            self.assertEqual(cat.acha_clipes(d / "frames", None, ent)[2], [])
 
     def test_marca_refs(self):
         h = cat.marca_refs("a cena 20 e as cenas 8 a 14")

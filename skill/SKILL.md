@@ -131,6 +131,25 @@ Se o `checar` mostrar algo como FALTA, peça ao usuário para rodar o instalador
    técnicos, o que mudou em cada versão), cite os caminhos absolutos dos arquivos e abra o
    catálogo (`open` no Mac, `start ""` no Windows).
 
+## Loop em todo HTML
+
+**Todo HTML que sair daqui mostra as cenas em loop, como GIF**: o catálogo, uma versão curta
+ou de celular e qualquer página criada como artefato. Foto parada no lugar da cena só se a
+pessoa pedir.
+
+- **Catálogo:** o montador acha a pasta `clipes` sozinho e para com erro se faltar clipe de
+  alguma cena. `--sem-clipes` só a pedido.
+- **Artefato:** use o próprio catálogo, montado sem `--mesclar` (a página do artefato não
+  deixa baixar arquivo, então "Salvar HTML" não funcionaria lá).
+- **Página escrita à parte (resumo curto, celular):** copie do catálogo os
+  `<video class="clip" poster=... data-mp4=... muted loop playsinline>` e o script
+  `JS_CLIPES` do `montar_catalogo.py`. Não use `data:` direto no `src` (falha no Safari) nem GIF
+  de verdade (passa de 20 MB). Clipe dentro de bloco fechado começa quando o bloco abre.
+- **Confira antes de entregar:** o número de `<video` com `data-mp4` é igual ao de cenas
+  mostradas, e os clipes tocam no navegador.
+- Prévia de arquivo que não roda script (a do WhatsApp, por exemplo) mostra só a capa: avise
+  para abrir no Safari ou no Chrome.
+
 ## Mescla pedida no chat
 
 Quando o usuário disser que duas ou mais cenas são uma só (o detector partiu um plano
@@ -172,6 +191,7 @@ frames e clipes velhos para `descartados/` e refaz os clipes. Depois:
 | Vontade de apagar frames ou clipes | Nunca: `descartados/` |
 | Nota diz "corte duro" em toda cena | Não é leitura de edição: fora da nota (ver Escrita) |
 | GIF de verdade por cena | Não: 30 GIFs passam de 20 MB; o MP4 mudo faz o mesmo com uns 500 KB |
+| Versão de celular ou artefato saiu com foto parada | Ver "Loop em todo HTML": os clipes vão em toda página |
 | Clipe não toca no iPhone | O montador já resolve (MP4 vira Blob por JS; `data:` direto em `<video>` falha no Safari) |
 
 ## Saída

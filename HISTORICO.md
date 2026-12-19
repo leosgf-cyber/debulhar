@@ -46,3 +46,11 @@
 
 - `debulhar atualizar`: pergunta ao GitHub qual é o último commit da main que passou nos testes (Windows, Mac Intel e Mac de chip Apple) e, se for diferente do instalado (`.versao`), baixa e reinstala sem rodar os testes de novo. Sem internet, segue com a versão que tem. O passo 0 da skill roda isso a cada `/debulhar` e manda reler o SKILL.md quando atualiza.
 - Os instaladores gravam o commit em `.versao` e aceitam `DEBULHAR_VERSAO` e `DEBULHAR_SEM_TESTE=1`.
+
+## v1.8 · 19/12/2026 · loop em todo HTML
+
+- O catálogo acha a pasta `clipes` sozinho e para com erro se alguma cena estiver sem clipe;
+  `--sem-clipes` monta a versão parada, só a pedido.
+- SKILL.md: regra "Loop em todo HTML". Versão curta, de celular e artefato também levam os
+  clipes mudos em loop, não só o catálogo.
+- Testes: catálogo sem `--clipes`, pasta de clipes ausente e `--sem-clipes`.

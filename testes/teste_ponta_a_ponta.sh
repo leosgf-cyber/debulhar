@@ -67,8 +67,8 @@ PYEOF
 catalogo() {
   "$DB" catalogo --descricoes "$D/descricoes.json" --frames "$D/frames" \
     --secoes "$D/secoes.json" --selos "$D/selos.json" --tema claro \
-    --clipes "$D/clipes" --mesclar --titulo "Teste" --meta "$1 cenas" \
-    --panorama "$(cat "$D/panorama.txt")" --saida "$T/catalogo.html" >/dev/null
+    --mesclar --titulo "Teste" --meta "$1 cenas" \
+    --panorama "$(cat "$D/panorama.txt")" --saida "$T/catalogo.html" ${2:-} >/dev/null
 }
 conta() { grep -o "$1" "$T/catalogo.html" | wc -l | tr -d ' '; }
 
@@ -78,6 +78,13 @@ catalogo 4
 [ "$(conta '<video class="clip')" = "4" ] || falha "catálogo sem 4 clipes"
 [ "$(conta 'id="mx-liga"')" = "1" ] || falha "barra de mescla não apareceu"
 [ "$(conta 'class="semimg"')" = "0" ] || falha "take sem imagem"
+
+echo "-- cena sem clipe não vira catálogo parado"
+mv "$D/clipes" "$D/clipes_fora"
+if catalogo 4 2>/dev/null; then falha "catálogo saiu sem os clipes em loop"; fi
+catalogo 4 --sem-clipes || falha "--sem-clipes não montou"
+[ "$(conta '<video class="clip')" = "0" ] || falha "--sem-clipes trouxe vídeo"
+mv "$D/clipes_fora" "$D/clipes"
 
 echo "-- mescla nos dados (cenas 2 e 3)"
 out="$("$DB" mesclar --decupa "$D" --mesclas "2-3")"

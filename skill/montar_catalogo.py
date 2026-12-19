@@ -21,7 +21,8 @@ limpa com o mesmo nome.
 --clipes PASTA (opcional): pasta com clipes.json {"n": "arquivo.mp4"} (saída do
 `debulhar clipes`). O take com clipe mostra a cena em loop, mudo, no lugar da
 miniatura; o frame vira capa (poster) e continua aparecendo se o vídeo não tocar.
-Só toca o que está na tela; clique pausa. Sem --clipes, nada muda.
+Só toca o que está na tela; clique pausa. Sem --clipes, usa a pasta `clipes` ao lado da de
+frames. Cena sem clipe interrompe a montagem; --sem-clipes faz o catálogo só com miniaturas.
 """
 from __future__ import annotations
 import argparse
@@ -290,6 +291,20 @@ def abre_secao(sec: dict, entradas: list, mr=lambda x: x) -> str:
             f'<div class="secmeta">{faixa}{len(dentro)} takes</div>{nota}')
 
 
+def acha_clipes(frames: Path, pedido, entradas: list) -> tuple:
+    """(pasta, {n: arquivo}, [n sem clipe]). Sem `pedido`, procura a pasta `clipes` ao lado
+    da pasta de frames: o loop é o padrão, não depende de lembrar da opção."""
+    pasta = Path(pedido) if pedido else frames.resolve().parent / "clipes"
+    indice = pasta / "clipes.json"
+    if not pedido and not indice.is_file():
+        return None, {}, [e.get("n") for e in entradas]
+    clipes = json.loads(indice.read_text(encoding="utf-8"))
+    falta = [e.get("n") for e in entradas
+             if not clipes.get(str(e.get("n")))
+             or not (pasta / clipes[str(e.get("n"))]).is_file()]
+    return pasta, clipes, falta
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--descricoes", required=True, help="JSON/JSONL [{n,t,img,desc}]")
@@ -309,7 +324,10 @@ def main() -> int:
     ap.add_argument("--thumb-px", type=int, default=200)
     ap.add_argument("--thumb-q", type=int, default=70)
     ap.add_argument("--clipes", default=None,
-                    help='pasta com clipes.json {"n": "arquivo.mp4"}: take vira clipe em loop')
+                    help='pasta com clipes.json {"n": "arquivo.mp4"}: take vira clipe em loop '
+                         '(padrão: a pasta clipes ao lado de --frames)')
+    ap.add_argument("--sem-clipes", action="store_true",
+                    help="só miniaturas paradas (use apenas se a pessoa pedir)")
     ap.add_argument("--mesclar", action="store_true",
                     help="barra para mesclar takes no próprio HTML: renumera tudo, sem deixar "
                          "registro; desfaz; guarda no navegador; Salvar HTML baixa a versão limpa")
@@ -323,9 +341,14 @@ def main() -> int:
     secoes = json.loads(Path(a.secoes).read_text(encoding="utf-8")) if a.secoes else []
     selos = json.loads(Path(a.selos).read_text(encoding="utf-8")) if a.selos else {}
     inicio_secao = {s["de"]: s for s in secoes}
-    pasta_clipes = Path(a.clipes) if a.clipes else None
-    clipes = (json.loads((pasta_clipes / "clipes.json").read_text(encoding="utf-8"))
-              if pasta_clipes else {})
+    pasta_clipes, clipes = None, {}
+    if not a.sem_clipes:
+        pasta_clipes, clipes, falta = acha_clipes(frames, a.clipes, entradas)
+        if falta:
+            print("ERRO: sem clipe em loop nas cenas " + ", ".join(map(str, falta))
+                  + ". Rode `debulhar clipes` de novo, ou use --sem-clipes se a pessoa pediu "
+                  "o catálogo parado.", file=sys.stderr)
+            return 1
 
     corpo, sem_img, aberta, n_clipes = [], 0, False, 0
     for e in entradas:
